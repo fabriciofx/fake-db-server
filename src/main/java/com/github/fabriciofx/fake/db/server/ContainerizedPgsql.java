@@ -12,7 +12,7 @@ import java.io.IOException;
 import javax.sql.DataSource;
 import org.cactoos.text.TextOf;
 import org.testcontainers.containers.JdbcDatabaseContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * PostgreSQL server, for unit testing.
@@ -43,7 +43,7 @@ public final class ContainerizedPgsql implements Server<DataSource> {
      * @param script SQL Script to initialize the database
      */
     public ContainerizedPgsql(final Script<DataSource> script) {
-        this.container = new PostgreSQLContainer<>("postgres:latest");
+        this.container = new PostgreSQLContainer("postgres:latest");
         this.script = script;
     }
 

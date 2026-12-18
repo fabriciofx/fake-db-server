@@ -12,7 +12,7 @@ import java.io.IOException;
 import javax.sql.DataSource;
 import org.cactoos.text.TextOf;
 import org.testcontainers.containers.JdbcDatabaseContainer;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -44,7 +44,7 @@ public final class ContainerizedMysql implements Server<DataSource> {
      * @param script SQL Script to initialize the database
      */
     public ContainerizedMysql(final Script<DataSource> script) {
-        this.container = new MySQLContainer<>(
+        this.container = new MySQLContainer(
             DockerImageName
                 .parse("mysql/mysql-server:latest")
                 .asCompatibleSubstituteFor("mysql")
