@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.script.EmptySqlScript;
 import com.github.fabriciofx.fake.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
