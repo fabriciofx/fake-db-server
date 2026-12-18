@@ -4,8 +4,8 @@
  */
 
 /**
- * Tests for fake mysql server.
+ * Fake databases.
  *
- * @since 0.0.2
+ * @since 0.0.1
  */
-package com.github.fabriciofx.fake.server.db.server;
+package com.github.fabriciofx.fake.db;

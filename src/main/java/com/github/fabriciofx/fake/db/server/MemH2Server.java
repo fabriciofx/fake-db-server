@@ -2,13 +2,12 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.server.db.server;
+package com.github.fabriciofx.fake.db.server;
 
-import com.github.fabriciofx.fake.server.RandomName;
-import com.github.fabriciofx.fake.server.Script;
-import com.github.fabriciofx.fake.server.Server;
-import com.github.fabriciofx.fake.server.db.script.EmptySqlScript;
-import com.github.fabriciofx.fake.server.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.Script;
+import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.script.EmptySqlScript;
+import com.github.fabriciofx.fake.db.source.MemH2Source;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

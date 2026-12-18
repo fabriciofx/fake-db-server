@@ -8,4 +8,4 @@
  *
  * @since 0.0.1
  */
-package com.github.fabriciofx.fake.server.db.server;
+package com.github.fabriciofx.fake.db.server;

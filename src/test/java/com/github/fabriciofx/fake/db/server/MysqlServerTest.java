@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.server.db.server;
+package com.github.fabriciofx.fake.db.server;
 
-import com.github.fabriciofx.fake.server.Server;
+import com.github.fabriciofx.fake.db.Server;
 import java.sql.Connection;
 import java.sql.Statement;
 import javax.sql.DataSource;

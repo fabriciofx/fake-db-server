@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.server;
+package com.github.fabriciofx.fake.db.server;
 
+import com.github.fabriciofx.fake.db.Server;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.LinkedList;
