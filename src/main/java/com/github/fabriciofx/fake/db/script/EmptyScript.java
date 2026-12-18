@@ -12,12 +12,12 @@ import javax.sql.DataSource;
  *
  * @since 0.0.1
  */
-public final class EmptySqlScript implements Script<DataSource> {
+public final class EmptyScript implements Script<DataSource> {
 
     /**
      * Ctor.
      */
-    public EmptySqlScript() {
+    public EmptyScript() {
         // Intended empty.
     }
 

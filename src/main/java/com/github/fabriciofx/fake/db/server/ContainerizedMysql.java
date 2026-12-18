@@ -6,7 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
-import com.github.fabriciofx.fake.db.script.EmptySqlScript;
+import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.MysqlSource;
 import java.io.IOException;
 import javax.sql.DataSource;
@@ -38,7 +38,7 @@ public final class ContainerizedMysql implements Server<DataSource> {
      * Ctor.
      */
     public ContainerizedMysql() {
-        this(new EmptySqlScript());
+        this(new EmptyScript());
     }
 
     /**

@@ -6,7 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
-import com.github.fabriciofx.fake.db.script.EmptySqlScript;
+import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.MemH2Source;
 import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
@@ -39,7 +39,7 @@ public final class MemH2Server implements Server<DataSource> {
      * Ctor.
      */
     public MemH2Server() {
-        this(new EmptySqlScript());
+        this(new EmptyScript());
     }
 
     /**
