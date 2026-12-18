@@ -10,6 +10,8 @@ import com.github.fabriciofx.fake.db.script.EmptySqlScript;
 import com.github.fabriciofx.fake.db.source.MysqlSource;
 import java.io.IOException;
 import javax.sql.DataSource;
+import org.cactoos.scalar.Sticky;
+import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.mysql.MySQLContainer;
@@ -21,10 +23,11 @@ import org.testcontainers.utility.DockerImageName;
  * @since 0.0.1
  */
 public final class ContainerizedMysql implements Server<DataSource> {
+
     /**
      * The container.
      */
-    private final JdbcDatabaseContainer<?> container;
+    private final Unchecked<JdbcDatabaseContainer<?>> container;
 
     /**
      * SQL Script to initialize the database.
@@ -44,36 +47,40 @@ public final class ContainerizedMysql implements Server<DataSource> {
      * @param script SQL Script to initialize the database
      */
     public ContainerizedMysql(final Script<DataSource> script) {
-        this.container = new MySQLContainer(
-            DockerImageName
-                .parse("mysql/mysql-server:latest")
-                .asCompatibleSubstituteFor("mysql")
+        this.container = new Unchecked<>(
+            new Sticky<>(
+                () -> new MySQLContainer(
+                    DockerImageName
+                        .parse("mysql/mysql-server:latest")
+                        .asCompatibleSubstituteFor("mysql")
+                )
+            )
         );
         this.script = script;
     }
 
     @Override
     public void start() throws Exception {
-        this.container.start();
+        this.container.value().start();
         this.script.run(this.resource());
     }
 
     @Override
     public void stop() throws Exception {
-        this.container.stop();
+        this.container.value().stop();
     }
 
     @Override
     public DataSource resource() throws Exception {
         return new MysqlSource(
-            new TextOf(this.container.getJdbcUrl()),
-            this.container.getUsername(),
-            this.container.getPassword()
+            new TextOf(this.container.value().getJdbcUrl()),
+            this.container.value().getUsername(),
+            this.container.value().getPassword()
         );
     }
 
     @Override
     public void close() throws IOException {
-        this.container.stop();
+        this.container.value().stop();
     }
 }

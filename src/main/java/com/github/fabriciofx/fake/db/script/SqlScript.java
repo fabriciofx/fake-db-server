@@ -11,21 +11,20 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.Statement;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.StringJoiner;
 import javax.sql.DataSource;
 import org.cactoos.Input;
 import org.cactoos.Text;
 import org.cactoos.io.InputOf;
+import org.cactoos.text.Split;
 
 /**
  * Read and execute a SQL Script.
  *
  * @since 0.0.1
  */
-@SuppressWarnings("PMD.UnnecessaryLocalRule")
 public final class SqlScript implements Script<DataSource> {
+
     /**
      * Input.
      */
@@ -49,14 +48,9 @@ public final class SqlScript implements Script<DataSource> {
         this.input = npt;
     }
 
-    /**
-     * Execute this Script on the data source.
-     *
-     * @param source The data source
-     * @throws Exception if fails
-     */
+    @Override
     public void run(final DataSource source) throws Exception {
-        final List<String> lines = new LinkedList<>();
+        final StringJoiner joiner = new StringJoiner(" ");
         try (
             Reader reader = new InputStreamReader(
                 this.input.stream(),
@@ -73,20 +67,15 @@ public final class SqlScript implements Script<DataSource> {
                     if (!trimmed.isEmpty()
                         && !trimmed.startsWith("--")
                         && !trimmed.startsWith("//")) {
-                        lines.add(trimmed);
+                        joiner.add(trimmed);
                     }
                 }
             }
         }
-        final StringJoiner joiner = new StringJoiner(" ");
-        for (final String line : lines) {
-            joiner.add(line);
-        }
-        final String[] cmds = joiner.toString().split(";");
         try (Connection connection = source.getConnection()) {
             try (Statement stmt = connection.createStatement()) {
-                for (final String cmd : cmds) {
-                    final String sql = cmd.trim();
+                for (final Text cmd : new Split(joiner.toString(), ";")) {
+                    final String sql = cmd.asString().trim();
                     stmt.execute(sql);
                 }
             }

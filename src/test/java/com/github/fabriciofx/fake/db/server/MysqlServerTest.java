@@ -8,24 +8,30 @@ import com.github.fabriciofx.fake.db.Server;
 import java.sql.Connection;
 import java.sql.Statement;
 import javax.sql.DataSource;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
  * Fake MysqlServer tests.
  *
- * <p>There is no thread-safety guarantee.
+ * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.2
- * @checkstyle JavadocMethodCheck (500 lines)
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
 final class MysqlServerTest {
+
     @Test
-    void mustStartAndStop() throws Exception {
-        try (Server<DataSource> server = new ContainerizedMysql()) {
-            server.start();
-            server.stop();
-        }
+    void mustStartAndStop() {
+        Assertions.assertDoesNotThrow(
+            () -> {
+                try (Server<DataSource> server = new ContainerizedMysql()) {
+                    server.start();
+                    server.stop();
+                }
+            },
+            "MySQL server cannot start and stop"
+        );
     }
 
     @Test
@@ -35,7 +41,10 @@ final class MysqlServerTest {
             final DataSource source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (Statement statement = connection.createStatement()) {
-                    statement.execute("SELECT 1");
+                    Assertions.assertTrue(
+                        statement.execute("SELECT 1"),
+                        "MySQL server cannot answer a query"
+                    );
                 }
             }
         }

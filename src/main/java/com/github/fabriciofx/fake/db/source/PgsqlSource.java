@@ -23,10 +23,6 @@ import org.postgresql.ds.PGSimpleDataSource;
  * @checkstyle ParameterNumberCheck (500 lines)
  */
 public final class PgsqlSource implements DataSource {
-    /**
-     * Default port.
-     */
-    private static final int PORT = 5432;
 
     /**
      * Origin DataSource.
@@ -72,7 +68,7 @@ public final class PgsqlSource implements DataSource {
         final String username,
         final String password
     ) {
-        this(hostname, PgsqlSource.PORT, dbname, username, password);
+        this(hostname, 5432, dbname, username, password);
     }
 
     /**
@@ -105,6 +101,7 @@ public final class PgsqlSource implements DataSource {
 
     /**
      * Ctor.
+     *
      * @param url JDBC url
      * @param username Default username
      * @param password Default password

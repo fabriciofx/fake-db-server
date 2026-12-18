@@ -13,10 +13,6 @@ import org.cactoos.text.Randomized;
  * @since 0.0.1
  */
 public final class RandomName implements Text {
-    /**
-     * Name length.
-     */
-    private static final int LENGTH = 5;
 
     /**
      * Name.
@@ -29,7 +25,7 @@ public final class RandomName implements Text {
     public RandomName() {
         this(
             new Randomized(
-                RandomName.LENGTH,
+                5,
                 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
                 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'
             )
@@ -38,6 +34,7 @@ public final class RandomName implements Text {
 
     /**
      * Ctor.
+     *
      * @param txt Name
      */
     public RandomName(final Text txt) {

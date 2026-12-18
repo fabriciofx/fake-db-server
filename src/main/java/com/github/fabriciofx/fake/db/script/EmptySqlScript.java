@@ -12,8 +12,8 @@ import javax.sql.DataSource;
  *
  * @since 0.0.1
  */
-@SuppressWarnings("PMD.UnnecessaryConstructor")
 public final class EmptySqlScript implements Script<DataSource> {
+
     /**
      * Ctor.
      */

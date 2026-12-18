@@ -20,6 +20,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * @since 0.0.1
  */
 public final class ContainerizedPgsql implements Server<DataSource> {
+
     /**
      * The container.
      */

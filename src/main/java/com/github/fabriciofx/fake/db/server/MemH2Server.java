@@ -23,6 +23,7 @@ import org.cactoos.scalar.Sticky;
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
 public final class MemH2Server implements Server<DataSource> {
+
     /**
      * The Database source.
      */
@@ -43,7 +44,7 @@ public final class MemH2Server implements Server<DataSource> {
     /**
      * Ctor.
      *
-     * @param script SqlScript to initialize the database.
+     * @param script SqlScript to initialize the database
      */
     public MemH2Server(final Script<DataSource> script) {
         this.source = new Sticky<>(

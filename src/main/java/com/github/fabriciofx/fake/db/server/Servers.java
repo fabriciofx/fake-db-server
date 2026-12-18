@@ -7,7 +7,7 @@ package com.github.fabriciofx.fake.db.server;
 import com.github.fabriciofx.fake.db.Server;
 import java.io.Closeable;
 import java.io.IOException;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import org.cactoos.list.ListOf;
 
@@ -19,6 +19,7 @@ import org.cactoos.list.ListOf;
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
 public final class Servers<T> implements Closeable {
+
     /**
      * All servers.
      */
@@ -26,7 +27,8 @@ public final class Servers<T> implements Closeable {
 
     /**
      * Ctor.
-     * @param srvs Servers.
+     *
+     * @param srvs Servers
      */
     @SafeVarargs
     public Servers(final Server<T>... srvs) {
@@ -35,11 +37,12 @@ public final class Servers<T> implements Closeable {
 
     /**
      * Get a list of valid resources.
+     *
      * @return A list of resources
      * @throws Exception if fails
      */
     public Iterable<T> resources() throws Exception {
-        final List<T> resources = new LinkedList<>();
+        final List<T> resources = new ArrayList<>(this.all.size());
         for (final Server<T> server : this.all) {
             server.start();
             resources.add(server.resource());

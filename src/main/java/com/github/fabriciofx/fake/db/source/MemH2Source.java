@@ -23,6 +23,7 @@ import org.cactoos.text.Joined;
  * @since 0.0.1
  */
 public final class MemH2Source implements DataSource {
+
     /**
      * JDBC URL.
      */
@@ -35,6 +36,7 @@ public final class MemH2Source implements DataSource {
 
     /**
      * Public ctor.
+     *
      * @param dbname DB name
      */
     public MemH2Source(final String dbname) {
@@ -43,6 +45,7 @@ public final class MemH2Source implements DataSource {
 
     /**
      * Public ctor.
+     *
      * @param drvr H2 Driver
      * @param dbname DB name
      */

@@ -9,8 +9,8 @@ import com.github.fabriciofx.fake.db.script.SqlScript;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.StringJoiner;
 import javax.sql.DataSource;
-import org.cactoos.Text;
 import org.cactoos.text.FormattedText;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
@@ -19,14 +19,13 @@ import org.junit.jupiter.api.Test;
 /**
  * Select tests.
  *
- * <p>There is no thread-safety guarantee.
+ * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.1
- * @checkstyle JavadocMethodCheck (500 lines)
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
-@SuppressWarnings("PMD.NestedTryDepthCheck")
 final class SelectTest {
+
     @Test
     void select() throws Exception {
         final Script<DataSource> script = new SqlScript(
@@ -47,64 +46,62 @@ final class SelectTest {
             )
         ) {
             for (final DataSource source : servers.resources()) {
-                try (Connection connection =  source.getConnection()) {
-                    try (PreparedStatement insert = connection.prepareStatement(
-                        new Joined(
-                            " ",
-                            "INSERT INTO employee",
-                            "(id, name, birthday, address, married, salary)",
-                            "VALUES (1, 'John Wick', '1980-08-15',",
-                            "'Boulevard Street, 34', false, 13456.00)"
-                        ).asString()
-                    )) {
+                try (Connection connection = source.getConnection()) {
+                    try (
+                        PreparedStatement insert = connection.prepareStatement(
+                            new Joined(
+                                " ",
+                                "INSERT INTO employee",
+                                "(id, name, birthday, address, married, salary)",
+                                "VALUES (1, 'John Wick', '1980-08-15',",
+                                "'Boulevard Street, 34', false, 13456.00)"
+                            ).asString()
+                        )
+                    ) {
                         insert.execute();
                     }
-                    try (PreparedStatement insert = connection.prepareStatement(
-                        new Joined(
-                            " ",
-                            "INSERT INTO employee",
-                            "(id, name, birthday, address, married, salary)",
-                            "VALUES (2, 'Adam Park', '1985-07-09',",
-                            "'Sunset Place, 14', true, 12345.00)"
-                        ).asString()
-                    )) {
+                    try (
+                        PreparedStatement insert = connection.prepareStatement(
+                            new Joined(
+                                " ",
+                                "INSERT INTO employee",
+                                "(id, name, birthday, address, married, salary)",
+                                "VALUES (2, 'Adam Park', '1985-07-09',",
+                                "'Sunset Place, 14', true, 12345.00)"
+                            ).asString()
+                        )
+                    ) {
                         insert.execute();
                     }
-                    try (PreparedStatement select = connection.prepareStatement(
-                        "SELECT * FROM employee"
-                    )) {
+                    try (
+                        PreparedStatement select = connection.prepareStatement(
+                            "SELECT * FROM employee ORDER BY id"
+                        )
+                    ) {
                         try (ResultSet rset = select.executeQuery()) {
-                            if (rset.next()) {
-                                final Text john = new FormattedText(
-                                    "%d:%s:%s:%s:%b:%s",
-                                    rset.getInt(1),
-                                    rset.getString(2),
-                                    rset.getDate(3),
-                                    rset.getString(4),
-                                    rset.getBoolean(5),
-                                    rset.getBigDecimal(6).toString()
+                            final StringJoiner rows = new StringJoiner("|");
+                            while (rset.next()) {
+                                rows.add(
+                                    new FormattedText(
+                                        "%d:%s:%s:%s:%b:%s",
+                                        rset.getInt(1),
+                                        rset.getString(2),
+                                        rset.getDate(3),
+                                        rset.getString(4),
+                                        rset.getBoolean(5),
+                                        rset.getBigDecimal(6).toString()
+                                    ).asString()
                                 );
-                                rset.next();
-                                Assertions.assertEquals(
+                            }
+                            Assertions.assertEquals(
+                                new Joined(
+                                    "|",
                                     "1:John Wick:1980-08-15:Boulevard Street, 34:false:13456.00",
-                                    john.asString()
-                                );
-                            }
-                            if (rset.next()) {
-                                final Text adam = new FormattedText(
-                                    "%d:%s:%s:%s:%b:%s",
-                                    rset.getInt(1),
-                                    rset.getString(2),
-                                    rset.getDate(3),
-                                    rset.getString(4),
-                                    rset.getBoolean(5),
-                                    rset.getBigDecimal(6).toString()
-                                );
-                                Assertions.assertEquals(
-                                    "2:Adam Park:1985-07-09:Sunset Place, 14:true:12345.00",
-                                    adam.asString()
-                                );
-                            }
+                                    "2:Adam Park:1985-07-09:Sunset Place, 14:true:12345.00"
+                                ).asString(),
+                                rows.toString(),
+                                "Selected employees dont match the inserted ones"
+                            );
                         }
                     }
                 }

@@ -24,10 +24,6 @@ import org.cactoos.text.FormattedText;
  * @checkstyle ParameterNumberCheck (500 lines)
  */
 public final class MysqlSource implements DataSource {
-    /**
-     * Default port.
-     */
-    private static final int PORT = 3306;
 
     /**
      * Origin DataSource.
@@ -73,7 +69,7 @@ public final class MysqlSource implements DataSource {
         final String username,
         final String password
     ) {
-        this(hostname, MysqlSource.PORT, dbname, username, password);
+        this(hostname, 3306, dbname, username, password);
     }
 
     /**
