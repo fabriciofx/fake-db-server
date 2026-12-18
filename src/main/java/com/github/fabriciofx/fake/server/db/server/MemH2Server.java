@@ -8,7 +8,7 @@ import com.github.fabriciofx.fake.server.RandomName;
 import com.github.fabriciofx.fake.server.Script;
 import com.github.fabriciofx.fake.server.Server;
 import com.github.fabriciofx.fake.server.db.script.EmptySqlScript;
-import com.github.fabriciofx.fake.server.db.source.H2Source;
+import com.github.fabriciofx.fake.server.db.source.MemH2Source;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -23,7 +23,7 @@ import org.cactoos.scalar.Sticky;
  * @checkstyle IllegalCatchCheck (500 lines)
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
-public final class H2Server implements Server<DataSource> {
+public final class MemH2Server implements Server<DataSource> {
     /**
      * The Database source.
      */
@@ -37,7 +37,7 @@ public final class H2Server implements Server<DataSource> {
     /**
      * Ctor.
      */
-    public H2Server() {
+    public MemH2Server() {
         this(new EmptySqlScript());
     }
 
@@ -46,9 +46,9 @@ public final class H2Server implements Server<DataSource> {
      *
      * @param script SqlScript to initialize the database.
      */
-    public H2Server(final Script<DataSource> script) {
+    public MemH2Server(final Script<DataSource> script) {
         this.source = new Sticky<>(
-            () -> new H2Source(new RandomName().asString())
+            () -> new MemH2Source(new RandomName().asString())
         );
         this.script = script;
     }

@@ -7,9 +7,9 @@ package com.github.fabriciofx.fake.server.db;
 import com.github.fabriciofx.fake.server.Script;
 import com.github.fabriciofx.fake.server.Servers;
 import com.github.fabriciofx.fake.server.db.script.SqlScript;
-import com.github.fabriciofx.fake.server.db.server.H2Server;
-import com.github.fabriciofx.fake.server.db.server.MysqlServer;
-import com.github.fabriciofx.fake.server.db.server.PgsqlServer;
+import com.github.fabriciofx.fake.server.db.server.MemH2Server;
+import com.github.fabriciofx.fake.server.db.server.ContainerizedMysql;
+import com.github.fabriciofx.fake.server.db.server.ContainerizedPgsql;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -45,9 +45,9 @@ final class SelectTest {
         );
         try (
             Servers<DataSource> servers = new Servers<>(
-                new H2Server(script),
-                new MysqlServer(script),
-                new PgsqlServer(script)
+                new MemH2Server(script),
+                new ContainerizedMysql(script),
+                new ContainerizedPgsql(script)
             )
         ) {
             for (final DataSource source : servers.resources()) {

@@ -22,7 +22,7 @@ import org.cactoos.text.Joined;
  *
  * @since 0.0.1
  */
-public final class H2Source implements DataSource {
+public final class MemH2Source implements DataSource {
     /**
      * JDBC URL.
      */
@@ -37,7 +37,7 @@ public final class H2Source implements DataSource {
      * Public ctor.
      * @param dbname DB name
      */
-    public H2Source(final String dbname) {
+    public MemH2Source(final String dbname) {
         this(new org.h2.Driver(), dbname);
     }
 
@@ -46,7 +46,7 @@ public final class H2Source implements DataSource {
      * @param drvr H2 Driver
      * @param dbname DB name
      */
-    public H2Source(final Driver drvr, final String dbname) {
+    public MemH2Source(final Driver drvr, final String dbname) {
         this.driver = drvr;
         this.url = new Unchecked<>(
             new Sticky<>(

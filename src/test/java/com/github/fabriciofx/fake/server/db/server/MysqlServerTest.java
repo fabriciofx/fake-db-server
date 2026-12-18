@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 final class MysqlServerTest {
     @Test
     void mustStartAndStop() throws Exception {
-        try (Server<DataSource> server = new MysqlServer()) {
+        try (Server<DataSource> server = new ContainerizedMysql()) {
             server.start();
             server.stop();
         }
@@ -30,7 +30,7 @@ final class MysqlServerTest {
 
     @Test
     void mustCheckConnection() throws Exception {
-        try (Server<DataSource> server = new MysqlServer()) {
+        try (Server<DataSource> server = new ContainerizedMysql()) {
             server.start();
             final DataSource source = server.resource();
             try (Connection connection = source.getConnection()) {
