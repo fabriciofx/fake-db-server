@@ -89,7 +89,7 @@ public final class PgsqlSource implements DataSource {
     ) {
         this(
             new FormattedText(
-                "jdbc:pgsql://%s:%d/%s",
+                "jdbc:postgresql://%s:%d/%s",
                 hostname,
                 port,
                 dbname

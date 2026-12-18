@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
+ * SPDX-License-Identifier: MIT
+ */
+
+/**
+ * Tests for fake data sources.
+ *
+ * @since 0.0.3
+ */
+package com.github.fabriciofx.fake.db.source;
