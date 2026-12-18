@@ -1,0 +1,29 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
+ * SPDX-License-Identifier: MIT
+ */
+package com.github.fabriciofx.fake.db.script;
+
+import com.github.fabriciofx.fake.db.source.PgsqlSource;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Tests for {@link EmptyScript}.
+ *
+ * <p>There is no thread-safety guarantee.</p>
+ *
+ * @since 0.0.3
+ */
+final class EmptyScriptTest {
+
+    @Test
+    void doesNotConnectToDataSource() {
+        Assertions.assertDoesNotThrow(
+            () -> new EmptyScript().run(
+                new PgsqlSource("qx7-nohost.invalid", 7, "kd_wp", "zr", "u3")
+            ),
+            "EmptyScript cannot run without connecting to the data source"
+        );
+    }
+}
