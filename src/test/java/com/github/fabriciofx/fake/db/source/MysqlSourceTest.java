@@ -10,6 +10,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
+import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -49,6 +50,31 @@ final class MysqlSourceTest {
                     "SELECT DATABASE()"
                 ).asString(),
                 "MysqlSource cannot connect to the database at the given host and port"
+            );
+        }
+    }
+
+    @Test
+    void keepsParametersOfGivenUrl() throws Exception {
+        try (
+            MySQLContainer container = new MySQLContainer(
+                DockerImageName
+                    .parse("mysql/mysql-server:latest")
+                    .asCompatibleSubstituteFor("mysql")
+            ).withUrlParam("sessionVariables", "wait_timeout=4327")
+        ) {
+            container.start();
+            Assertions.assertEquals(
+                "4327",
+                new Rows(
+                    new MysqlSource(
+                        new TextOf(container.getJdbcUrl()),
+                        container.getUsername(),
+                        container.getPassword()
+                    ),
+                    "SELECT @@SESSION.wait_timeout"
+                ).asString(),
+                "MysqlSource cannot keep the parameters of the given URL"
             );
         }
     }

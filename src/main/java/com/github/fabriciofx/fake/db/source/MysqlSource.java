@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 import javax.sql.DataSource;
 import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
+import org.cactoos.scalar.Ternary;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.Concatenated;
 import org.cactoos.text.FormattedText;
@@ -116,10 +117,16 @@ public final class MysqlSource implements DataSource {
             new Solid<>(
                 () -> {
                     final MysqlDataSource mds = new MysqlDataSource();
+                    final String address = url.asString();
                     mds.setUrl(
                         new Concatenated(
-                            url.asString(),
-                            "?useSSL=false&useTimezone=true&serverTimezone=UTC"
+                            address,
+                            new Ternary<>(
+                                address.contains("?"),
+                                "&",
+                                "?"
+                            ).value(),
+                            "useSSL=false&useTimezone=true&serverTimezone=UTC"
                         ).asString()
                     );
                     return mds;
