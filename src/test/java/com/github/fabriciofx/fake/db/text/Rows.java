@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.script;
+package com.github.fabriciofx.fake.db.text;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -22,7 +22,7 @@ import org.cactoos.Text;
  * @since 0.0.3
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
-final class Rows implements Text {
+public final class Rows implements Text {
 
     /**
      * Data source.
@@ -40,7 +40,7 @@ final class Rows implements Text {
      * @param source Data source
      * @param query SQL query
      */
-    Rows(final DataSource source, final String query) {
+    public Rows(final DataSource source, final String query) {
         this.source = source;
         this.query = query;
     }

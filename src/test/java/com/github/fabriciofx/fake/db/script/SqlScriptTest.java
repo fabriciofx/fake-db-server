@@ -5,6 +5,7 @@
 package com.github.fabriciofx.fake.db.script;
 
 import com.github.fabriciofx.fake.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.text.Rows;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
