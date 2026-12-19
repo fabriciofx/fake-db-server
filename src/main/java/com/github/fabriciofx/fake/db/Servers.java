@@ -51,13 +51,26 @@ public final class Servers<T> implements Closeable {
 
     @Override
     public void close() throws IOException {
-        try {
-            for (final Server<T> server : this.all) {
+        final List<Exception> failures = new ArrayList<>(this.all.size());
+        for (final Server<T> server : this.all) {
+            try {
                 server.stop();
+                // @checkstyle IllegalCatchCheck (1 line)
+            } catch (final Exception ex) {
+                failures.add(ex);
             }
-            // @checkstyle IllegalCatchCheck (1 line)
-        } catch (final Exception ex) {
-            throw new IOException(ex);
+        }
+        if (!failures.isEmpty()) {
+            final IOException failure = new IOException(
+                String.format(
+                    "Cannot stop %d of %d servers",
+                    failures.size(),
+                    this.all.size()
+                ),
+                failures.get(0)
+            );
+            failures.stream().skip(1L).forEach(failure::addSuppressed);
+            throw failure;
         }
     }
 }
