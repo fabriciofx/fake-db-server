@@ -89,4 +89,13 @@ final class H2SourceTest {
             "H2Source cannot keep data in a file between connections"
         );
     }
+
+    @Test
+    void usesInMemoryDatabaseByDefault() throws Exception {
+        Assertions.assertEquals(
+            new MemH2Url("chapada").asString(),
+            new H2Source("chapada").url().asString(),
+            "H2Source cannot use an in-memory database by default"
+        );
+    }
 }

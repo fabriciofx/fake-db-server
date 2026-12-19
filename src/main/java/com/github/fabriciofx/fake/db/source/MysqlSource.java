@@ -4,6 +4,7 @@
  */
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.Url;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import com.mysql.cj.jdbc.MysqlDataSource;
@@ -12,7 +13,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
-import javax.sql.DataSource;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.FormattedText;
@@ -23,7 +23,12 @@ import org.cactoos.text.FormattedText;
  * @since 0.0.1
  * @checkstyle ParameterNumberCheck (500 lines)
  */
-public final class MysqlSource implements DataSource {
+public final class MysqlSource implements Source {
+
+    /**
+     * JDBC URL.
+     */
+    private final Url url;
 
     /**
      * Origin DataSource.
@@ -114,6 +119,7 @@ public final class MysqlSource implements DataSource {
         final String username,
         final String password
     ) {
+        this.url = url;
         this.origin = new Unchecked<>(
             new Solid<>(
                 () -> {
@@ -125,6 +131,11 @@ public final class MysqlSource implements DataSource {
         );
         this.uname = username;
         this.pass = password;
+    }
+
+    @Override
+    public Url url() {
+        return this.url;
     }
 
     @Override

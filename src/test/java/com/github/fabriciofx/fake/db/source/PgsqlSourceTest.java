@@ -27,4 +27,13 @@ final class PgsqlSourceTest {
             "PgsqlSource cannot build a PostgreSQL JDBC URL"
         );
     }
+
+    @Test
+    void usesLocalhostAndStandardPortByDefault() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:postgresql://localhost:5432/rz_museum",
+            new PgsqlSource("rz_museum", "iara", "n4Tj").url().asString(),
+            "PgsqlSource cannot use localhost and the standard port by default"
+        );
+    }
 }

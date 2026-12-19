@@ -136,4 +136,13 @@ final class MysqlSourceTest {
             );
         }
     }
+
+    @Test
+    void usesLocalhostAndStandardPortByDefault() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:mysql://localhost:3306/xp_library?useSSL=false&serverTimezone=UTC",
+            new MysqlSource("xp_library", "caio", "b6Rn").url().asString(),
+            "MysqlSource cannot use localhost and the standard port by default"
+        );
+    }
 }

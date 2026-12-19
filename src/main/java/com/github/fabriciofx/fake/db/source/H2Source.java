@@ -5,6 +5,7 @@
 
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.io.PrintWriter;
@@ -13,7 +14,6 @@ import java.sql.Driver;
 import java.sql.SQLException;
 import java.util.Properties;
 import java.util.logging.Logger;
-import javax.sql.DataSource;
 import org.cactoos.text.UncheckedText;
 
 /**
@@ -21,7 +21,7 @@ import org.cactoos.text.UncheckedText;
  *
  * @since 0.0.1
  */
-public final class H2Source implements DataSource {
+public final class H2Source implements Source {
 
     /**
      * JDBC URL.
@@ -70,6 +70,11 @@ public final class H2Source implements DataSource {
     public H2Source(final Driver drvr, final Url url) {
         this.driver = drvr;
         this.url = url;
+    }
+
+    @Override
+    public Url url() {
+        return this.url;
     }
 
     @Override
