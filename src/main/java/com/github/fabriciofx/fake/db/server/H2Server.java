@@ -23,7 +23,7 @@ import org.cactoos.scalar.Sticky;
  * @checkstyle IllegalCatchCheck (500 lines)
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
-public final class MemH2Server implements Server<DataSource> {
+public final class H2Server implements Server<DataSource> {
 
     /**
      * The Database source.
@@ -38,7 +38,7 @@ public final class MemH2Server implements Server<DataSource> {
     /**
      * Ctor.
      */
-    public MemH2Server() {
+    public H2Server() {
         this(new EmptyScript());
     }
 
@@ -47,7 +47,7 @@ public final class MemH2Server implements Server<DataSource> {
      *
      * @param script SqlScript to initialize the database
      */
-    public MemH2Server(final Script<DataSource> script) {
+    public H2Server(final Script<DataSource> script) {
         this.source = new Sticky<>(
             () -> new H2Source(new RandomName().asString())
         );

@@ -17,18 +17,18 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link MemH2Server}.
+ * Tests for {@link H2Server}.
  *
  * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.3
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
-final class MemH2ServerTest {
+final class H2ServerTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<DataSource> server = new MemH2Server()) {
+        try (Server<DataSource> server = new H2Server()) {
             server.start();
             Assertions.assertEquals(
                 "cajá:437",
@@ -44,7 +44,7 @@ final class MemH2ServerTest {
     @Test
     void runsScriptOnStart() throws Exception {
         try (
-            Server<DataSource> server = new MemH2Server(
+            Server<DataSource> server = new H2Server(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -69,10 +69,10 @@ final class MemH2ServerTest {
     @Test
     void isolatesDatabaseFromOtherServers() throws Exception {
         try (
-            Server<DataSource> first = new MemH2Server(
+            Server<DataSource> first = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE ilha (código INT)"))
             );
-            Server<DataSource> second = new MemH2Server()
+            Server<DataSource> second = new H2Server()
         ) {
             first.start();
             second.start();
@@ -90,7 +90,7 @@ final class MemH2ServerTest {
     @Test
     void discardsDataAfterStop() throws Exception {
         try (
-            Server<DataSource> server = new MemH2Server(
+            Server<DataSource> server = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE nuvem (altura INT)"))
             )
         ) {
@@ -111,7 +111,7 @@ final class MemH2ServerTest {
     void discardsDataAfterClose() throws Exception {
         final DataSource source;
         try (
-            Server<DataSource> server = new MemH2Server(
+            Server<DataSource> server = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE maré (nível INT)"))
             )
         ) {
@@ -128,7 +128,7 @@ final class MemH2ServerTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<DataSource> server = new MemH2Server(
+            Server<DataSource> server = new H2Server(
                 new SqlScript(
                     new Joined(
                         " ",

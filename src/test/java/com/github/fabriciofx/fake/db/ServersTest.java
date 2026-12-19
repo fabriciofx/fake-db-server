@@ -5,7 +5,7 @@
 package com.github.fabriciofx.fake.db;
 
 import com.github.fabriciofx.fake.db.script.SqlScript;
-import com.github.fabriciofx.fake.db.server.MemH2Server;
+import com.github.fabriciofx.fake.db.server.H2Server;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -31,12 +31,12 @@ final class ServersTest {
     void providesResourcesOfStartedServers() throws Exception {
         try (
             Servers<DataSource> servers = new Servers<>(
-                new MemH2Server(
+                new H2Server(
                     new SqlScript(
                         new TextOf("CREATE TABLE rio AS SELECT 'Tietê' AS nome")
                     )
                 ),
-                new MemH2Server(
+                new H2Server(
                     new SqlScript(
                         new TextOf("CREATE TABLE rio AS SELECT 'Japurá' AS nome")
                     )
