@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Fake MysqlServer tests.
+ * Tests for {@link ContainerizedMysql}.
  *
  * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.2
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
-final class MysqlServerTest {
+final class ContainerizedMysqlTest {
 
     @Test
     void mustStartAndStop() {
