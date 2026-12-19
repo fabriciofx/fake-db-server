@@ -5,6 +5,7 @@
 package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
+import com.github.fabriciofx.fake.db.Servers;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
