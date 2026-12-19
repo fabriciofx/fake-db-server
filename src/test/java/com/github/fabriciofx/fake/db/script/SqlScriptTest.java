@@ -4,7 +4,7 @@
  */
 package com.github.fabriciofx.fake.db.script;
 
-import com.github.fabriciofx.fake.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,7 +27,7 @@ final class SqlScriptTest {
 
     @Test
     void executesEveryStatement() throws Exception {
-        final DataSource source = new MemH2Source("qmzrt");
+        final DataSource source = new H2Source("qmzrt");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -45,7 +45,7 @@ final class SqlScriptTest {
 
     @Test
     void joinsStatementSpanningManyLines() throws Exception {
-        final DataSource source = new MemH2Source("lwkhy");
+        final DataSource source = new H2Source("lwkhy");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -66,7 +66,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresDoubleDashComments() throws Exception {
-        final DataSource source = new MemH2Source("vgedu");
+        final DataSource source = new H2Source("vgedu");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -85,7 +85,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresDoubleSlashComments() throws Exception {
-        final DataSource source = new MemH2Source("nfoxa");
+        final DataSource source = new H2Source("nfoxa");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -104,7 +104,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresBlankLines() throws Exception {
-        final DataSource source = new MemH2Source("tjcpo");
+        final DataSource source = new H2Source("tjcpo");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -135,7 +135,7 @@ final class SqlScriptTest {
             ).asString(),
             StandardCharsets.UTF_8
         );
-        final DataSource source = new MemH2Source("ybsiw");
+        final DataSource source = new H2Source("ybsiw");
         new SqlScript(new InputOf(file)).run(source);
         Assertions.assertEquals(
             "Olinda",

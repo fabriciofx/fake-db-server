@@ -11,23 +11,23 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link MemH2Source}.
+ * Tests for {@link H2Source}.
  *
  * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.3
  */
-final class MemH2SourceTest {
+final class H2SourceTest {
 
     @Test
     void usesSchemaNamedAfterDatabase() throws Exception {
         Assertions.assertEquals(
             "VEREDA",
             new Rows(
-                new MemH2Source("vereda"),
+                new H2Source("vereda"),
                 "SELECT CURRENT_SCHEMA"
             ).asString(),
-            "MemH2Source cannot use a schema named after the database"
+            "H2Source cannot use a schema named after the database"
         );
     }
 
@@ -36,7 +36,7 @@ final class MemH2SourceTest {
         Assertions.assertEquals(
             "GROTA",
             new Rows(
-                new MemH2Source(
+                new H2Source(
                     new H2Url(
                         new TextOf(
                             "jdbc:h2:mem:;INIT=CREATE SCHEMA grota\\;SET SCHEMA grota"
@@ -45,7 +45,7 @@ final class MemH2SourceTest {
                 ),
                 "SELECT CURRENT_SCHEMA"
             ).asString(),
-            "MemH2Source cannot connect to the given URL"
+            "H2Source cannot connect to the given URL"
         );
     }
 }

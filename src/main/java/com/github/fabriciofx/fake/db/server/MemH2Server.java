@@ -7,7 +7,7 @@ package com.github.fabriciofx.fake.db.server;
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
-import com.github.fabriciofx.fake.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
 import java.sql.Connection;
@@ -49,7 +49,7 @@ public final class MemH2Server implements Server<DataSource> {
      */
     public MemH2Server(final Script<DataSource> script) {
         this.source = new Sticky<>(
-            () -> new MemH2Source(new RandomName().asString())
+            () -> new H2Source(new RandomName().asString())
         );
         this.script = script;
     }

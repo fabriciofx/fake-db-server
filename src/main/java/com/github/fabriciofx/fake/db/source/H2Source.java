@@ -22,7 +22,7 @@ import org.cactoos.scalar.Unchecked;
  *
  * @since 0.0.1
  */
-public final class MemH2Source implements DataSource {
+public final class H2Source implements DataSource {
 
     /**
      * JDBC URL.
@@ -39,7 +39,7 @@ public final class MemH2Source implements DataSource {
      *
      * @param dbname DB name
      */
-    public MemH2Source(final String dbname) {
+    public H2Source(final String dbname) {
         this(new H2Url(dbname));
     }
 
@@ -48,7 +48,7 @@ public final class MemH2Source implements DataSource {
      *
      * @param url JDBC URL
      */
-    public MemH2Source(final Url url) {
+    public H2Source(final Url url) {
         this(new org.h2.Driver(), url);
     }
 
@@ -58,7 +58,7 @@ public final class MemH2Source implements DataSource {
      * @param drvr H2 Driver
      * @param dbname DB name
      */
-    public MemH2Source(final Driver drvr, final String dbname) {
+    public H2Source(final Driver drvr, final String dbname) {
         this(drvr, new H2Url(dbname));
     }
 
@@ -68,7 +68,7 @@ public final class MemH2Source implements DataSource {
      * @param drvr H2 Driver
      * @param url JDBC URL
      */
-    public MemH2Source(final Driver drvr, final Url url) {
+    public H2Source(final Driver drvr, final Url url) {
         this.driver = drvr;
         this.url = new Unchecked<>(new Sticky<>(url::asString));
     }

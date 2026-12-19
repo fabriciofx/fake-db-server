@@ -4,7 +4,7 @@
  */
 package com.github.fabriciofx.fake.db.text;
 
-import com.github.fabriciofx.fake.db.source.MemH2Source;
+import com.github.fabriciofx.fake.db.source.H2Source;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ final class RowsTest {
         Assertions.assertEquals(
             "37:João:TRUE",
             new Rows(
-                new MemH2Source(new RandomName().asString()),
+                new H2Source(new RandomName().asString()),
                 "SELECT 37, 'João', TRUE"
             ).asString(),
             "Rows cannot separate columns by a colon"
@@ -35,7 +35,7 @@ final class RowsTest {
         Assertions.assertEquals(
             "pêra|açaí|maçã",
             new Rows(
-                new MemH2Source(new RandomName().asString()),
+                new H2Source(new RandomName().asString()),
                 "VALUES ('pêra'), ('açaí'), ('maçã')"
             ).asString(),
             "Rows cannot separate rows by a vertical bar"
@@ -47,7 +47,7 @@ final class RowsTest {
         Assertions.assertEquals(
             "",
             new Rows(
-                new MemH2Source(new RandomName().asString()),
+                new H2Source(new RandomName().asString()),
                 "SELECT 'ninguém' WHERE 1 = 0"
             ).asString(),
             "Rows built a non-empty text for a query without results"
@@ -59,7 +59,7 @@ final class RowsTest {
         Assertions.assertEquals(
             "São Luís:null",
             new Rows(
-                new MemH2Source(new RandomName().asString()),
+                new H2Source(new RandomName().asString()),
                 "SELECT 'São Luís', NULL"
             ).asString(),
             "Rows cannot show a null column as text"
@@ -71,7 +71,7 @@ final class RowsTest {
         Assertions.assertThrows(
             SQLException.class,
             () -> new Rows(
-                new MemH2Source(new RandomName().asString()),
+                new H2Source(new RandomName().asString()),
                 "SELECT côr FROM inexistente_83"
             ).asString(),
             "Rows accepted a query over a missing table"
