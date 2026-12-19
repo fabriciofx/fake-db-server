@@ -4,6 +4,7 @@
  */
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.param.H2Param;
 import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.H2Url;
 import org.cactoos.text.TextOf;
@@ -46,6 +47,26 @@ final class H2SourceTest {
                 "SELECT CURRENT_SCHEMA"
             ).asString(),
             "H2Source cannot connect to the given URL"
+        );
+    }
+
+    @Test
+    void connectsWhenParamReplacesDefault() throws Exception {
+        Assertions.assertEquals(
+            "MANGUE",
+            new Rows(
+                new H2Source(
+                    new H2Url(
+                        "pantanal",
+                        new H2Param(
+                            "INIT",
+                            "CREATE SCHEMA mangue;SET SCHEMA mangue"
+                        )
+                    )
+                ),
+                "SELECT CURRENT_SCHEMA"
+            ).asString(),
+            "H2Source cannot connect when a parameter replaces a default"
         );
     }
 }

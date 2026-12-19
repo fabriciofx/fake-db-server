@@ -4,6 +4,8 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.param.MysqlParam;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -20,7 +22,7 @@ final class MysqlUrlTest {
     @Test
     void addsDefaultsToUrlWithoutParameters() throws Exception {
         Assertions.assertEquals(
-            "jdbc:mysql://vm3:4091/frota?useSSL=false&useTimezone=true&serverTimezone=UTC",
+            "jdbc:mysql://vm3:4091/frota?useSSL=false&serverTimezone=UTC",
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm3:4091/frota")
             ).asString(),
@@ -31,7 +33,7 @@ final class MysqlUrlTest {
     @Test
     void addsDefaultsAfterUnrelatedParameters() throws Exception {
         Assertions.assertEquals(
-            "jdbc:mysql://vm8:5127/safra?connectTimeout=731&useSSL=false&useTimezone=true&serverTimezone=UTC",
+            "jdbc:mysql://vm8:5127/safra?connectTimeout=731&useSSL=false&serverTimezone=UTC",
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm8:5127/safra?connectTimeout=731")
             ).asString(),
@@ -42,7 +44,7 @@ final class MysqlUrlTest {
     @Test
     void addsDefaultsWhenDatabaseIsNamedAfterParameter() throws Exception {
         Assertions.assertEquals(
-            "jdbc:mysql://vm5:6203/useSSL?useSSL=false&useTimezone=true&serverTimezone=UTC",
+            "jdbc:mysql://vm5:6203/useSSL?useSSL=false&serverTimezone=UTC",
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm5:6203/useSSL")
             ).asString(),
@@ -62,17 +64,6 @@ final class MysqlUrlTest {
     }
 
     @Test
-    void keepsUrlWithTimezoneUseConfigured() throws Exception {
-        Assertions.assertEquals(
-            "jdbc:mysql://vm6:4483/horta?useTimezone=false",
-            new MysqlUrl(
-                new TextOf("jdbc:mysql://vm6:4483/horta?useTimezone=false")
-            ).asString(),
-            "MysqlUrl changed a URL that configures the use of time zone"
-        );
-    }
-
-    @Test
     void keepsUrlWithServerTimezoneConfigured() throws Exception {
         Assertions.assertEquals(
             "jdbc:mysql://vm9:5871/uva?maxRows=12&serverTimezone=America/Recife",
@@ -80,6 +71,34 @@ final class MysqlUrlTest {
                 new TextOf("jdbc:mysql://vm9:5871/uva?maxRows=12&serverTimezone=America/Recife")
             ).asString(),
             "MysqlUrl changed a URL that configures the server time zone"
+        );
+    }
+
+    @Test
+    void appendsParams() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:mysql://vm4:3907/ilha?useSSL=true&connectTimeout=557",
+            new MysqlUrl(
+                new TextOf("jdbc:mysql://vm4:3907/ilha"),
+                new MysqlParam("useSSL", "true"),
+                new MysqlParam("connectTimeout", "557")
+            ).asString(),
+            "MysqlUrl cannot append the given parameters"
+        );
+    }
+
+    @Test
+    void appendsIterableOfParams() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:mysql://vm7:4219/cais?useSSL=true&connectTimeout=683",
+            new MysqlUrl(
+                new TextOf("jdbc:mysql://vm7:4219/cais"),
+                new ListOf<>(
+                    new MysqlParam("useSSL", "true"),
+                    new MysqlParam("connectTimeout", "683")
+                )
+            ).asString(),
+            "MysqlUrl cannot append an iterable of parameters"
         );
     }
 }

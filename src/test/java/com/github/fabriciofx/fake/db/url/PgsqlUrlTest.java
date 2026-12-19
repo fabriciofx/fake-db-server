@@ -4,6 +4,8 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.param.PgsqlParam;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -34,6 +36,46 @@ final class PgsqlUrlTest {
                 new TextOf("jdbc:postgresql://vm4:7093/moinho?loginTimeout=13&ssl=true")
             ).asString(),
             "PgsqlUrl changed the given URL"
+        );
+    }
+
+    @Test
+    void appendsParams() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:postgresql://vm3:5903/serra?sslmode=disable&loginTimeout=29",
+            new PgsqlUrl(
+                "vm3", 5903, "serra",
+                new PgsqlParam("sslmode", "disable"),
+                new PgsqlParam("loginTimeout", "29")
+            ).asString(),
+            "PgsqlUrl cannot append the given parameters"
+        );
+    }
+
+    @Test
+    void appendsIterableOfParams() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:postgresql://vm8:6317/vale?sslmode=allow&loginTimeout=31",
+            new PgsqlUrl(
+                "vm8", 6317, "vale",
+                new ListOf<>(
+                    new PgsqlParam("sslmode", "allow"),
+                    new PgsqlParam("loginTimeout", "31")
+                )
+            ).asString(),
+            "PgsqlUrl cannot append an iterable of parameters"
+        );
+    }
+
+    @Test
+    void appendsParamAfterExistingOnes() throws Exception {
+        Assertions.assertEquals(
+            "jdbc:postgresql://vm1:5519/foz?ssl=true&loginTimeout=37",
+            new PgsqlUrl(
+                new TextOf("jdbc:postgresql://vm1:5519/foz?ssl=true"),
+                new PgsqlParam("loginTimeout", "37")
+            ).asString(),
+            "PgsqlUrl cannot append a parameter after the existing ones"
         );
     }
 }
