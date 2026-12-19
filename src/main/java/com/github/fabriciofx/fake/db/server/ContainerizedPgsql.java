@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.PgsqlSource;
+import com.github.fabriciofx.fake.db.url.PgsqlUrl;
 import java.io.IOException;
 import javax.sql.DataSource;
 import org.cactoos.scalar.Sticky;
@@ -68,7 +69,9 @@ public final class ContainerizedPgsql implements Server<DataSource> {
     @Override
     public DataSource resource() throws Exception {
         return new PgsqlSource(
-            new TextOf(this.container.value().getJdbcUrl()),
+            new PgsqlUrl(
+                new TextOf(this.container.value().getJdbcUrl())
+            ),
             this.container.value().getUsername(),
             this.container.value().getPassword()
         );

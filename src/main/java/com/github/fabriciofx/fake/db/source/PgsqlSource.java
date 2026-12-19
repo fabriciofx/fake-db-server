@@ -4,16 +4,16 @@
  */
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.url.PgsqlUrl;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
-import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.text.FormattedText;
 import org.postgresql.ds.PGSimpleDataSource;
 
 /**
@@ -88,12 +88,7 @@ public final class PgsqlSource implements DataSource {
         final String password
     ) {
         this(
-            new FormattedText(
-                "jdbc:postgresql://%s:%d/%s",
-                hostname,
-                port,
-                dbname
-            ),
+            new PgsqlUrl(hostname, port, dbname),
             username,
             password
         );
@@ -107,7 +102,7 @@ public final class PgsqlSource implements DataSource {
      * @param password Default password
      */
     public PgsqlSource(
-        final Text url,
+        final Url url,
         final String username,
         final String password
     ) {
