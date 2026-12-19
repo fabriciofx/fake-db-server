@@ -95,6 +95,31 @@ final class MysqlSourceTest {
     }
 
     @Test
+    void connectsWithSslWhenGivenUrlEnablesIt() throws Exception {
+        try (
+            MySQLContainer container = new MySQLContainer(
+                DockerImageName
+                    .parse("mysql/mysql-server:latest")
+                    .asCompatibleSubstituteFor("mysql")
+            ).withUrlParam("useSSL", "true")
+        ) {
+            container.start();
+            Assertions.assertNotEquals(
+                "Ssl_cipher:",
+                new Rows(
+                    new MysqlSource(
+                        new TextOf(container.getJdbcUrl()),
+                        container.getUsername(),
+                        container.getPassword()
+                    ),
+                    "SHOW SESSION STATUS LIKE 'Ssl_cipher'"
+                ).asString(),
+                "MysqlSource ignored the SSL enabled by the given URL"
+            );
+        }
+    }
+
+    @Test
     void refusesUnknownCredentials() throws Exception {
         try (Server<DataSource> server = new ContainerizedMysql()) {
             server.start();
