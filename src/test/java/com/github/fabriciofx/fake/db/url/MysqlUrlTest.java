@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.source;
+package com.github.fabriciofx.fake.db.url;
 
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;

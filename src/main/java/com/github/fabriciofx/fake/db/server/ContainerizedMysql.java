@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.MysqlSource;
+import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.io.IOException;
 import javax.sql.DataSource;
 import org.cactoos.scalar.Sticky;
@@ -73,7 +74,9 @@ public final class ContainerizedMysql implements Server<DataSource> {
     @Override
     public DataSource resource() throws Exception {
         return new MysqlSource(
-            new TextOf(this.container.value().getJdbcUrl()),
+            new MysqlUrl(
+                new TextOf(this.container.value().getJdbcUrl())
+            ),
             this.container.value().getUsername(),
             this.container.value().getPassword()
         );

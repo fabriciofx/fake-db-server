@@ -7,6 +7,7 @@ package com.github.fabriciofx.fake.db.source;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.server.ContainerizedMysql;
 import com.github.fabriciofx.fake.db.text.Rows;
+import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
@@ -68,7 +69,9 @@ final class MysqlSourceTest {
                 "4327",
                 new Rows(
                     new MysqlSource(
-                        new TextOf(container.getJdbcUrl()),
+                        new MysqlUrl(
+                            new TextOf(container.getJdbcUrl())
+                        ),
                         container.getUsername(),
                         container.getPassword()
                     ),
@@ -108,7 +111,9 @@ final class MysqlSourceTest {
                 "Ssl_cipher:",
                 new Rows(
                     new MysqlSource(
-                        new TextOf(container.getJdbcUrl()),
+                        new MysqlUrl(
+                            new TextOf(container.getJdbcUrl())
+                        ),
                         container.getUsername(),
                         container.getPassword()
                     ),

@@ -4,6 +4,8 @@
  */
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import com.mysql.cj.jdbc.MysqlDataSource;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -11,7 +13,6 @@ import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
-import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.FormattedText;
@@ -88,11 +89,13 @@ public final class MysqlSource implements DataSource {
         final String password
     ) {
         this(
-            new FormattedText(
-                "jdbc:mysql://%s:%d/%s",
-                hostname,
-                port,
-                dbname
+            new MysqlUrl(
+                new FormattedText(
+                    "jdbc:mysql://%s:%d/%s",
+                    hostname,
+                    port,
+                    dbname
+                )
             ),
             username,
             password
@@ -107,7 +110,7 @@ public final class MysqlSource implements DataSource {
      * @param password Default password
      */
     public MysqlSource(
-        final Text url,
+        final Url url,
         final String username,
         final String password
     ) {
@@ -115,7 +118,7 @@ public final class MysqlSource implements DataSource {
             new Solid<>(
                 () -> {
                     final MysqlDataSource mds = new MysqlDataSource();
-                    mds.setUrl(new MysqlUrl(url).asString());
+                    mds.setUrl(url.asString());
                     return mds;
                 }
             )

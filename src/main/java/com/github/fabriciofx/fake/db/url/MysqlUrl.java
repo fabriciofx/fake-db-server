@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.source;
+package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.Url;
 import java.util.regex.Pattern;
 import org.cactoos.Text;
 import org.cactoos.scalar.Ternary;
@@ -15,7 +16,7 @@ import org.cactoos.scalar.Ternary;
  *
  * @since 0.0.3
  */
-final class MysqlUrl implements Text {
+public final class MysqlUrl implements Url {
 
     /**
      * Origin URL.
@@ -27,7 +28,7 @@ final class MysqlUrl implements Text {
      *
      * @param origin Origin URL
      */
-    MysqlUrl(final Text origin) {
+    public MysqlUrl(final Text origin) {
         this.origin = origin;
     }
 
