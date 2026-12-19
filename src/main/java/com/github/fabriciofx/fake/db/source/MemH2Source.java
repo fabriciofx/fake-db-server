@@ -5,6 +5,8 @@
 
 package com.github.fabriciofx.fake.db.source;
 
+import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.url.H2Url;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.Driver;
@@ -14,8 +16,6 @@ import java.util.logging.Logger;
 import javax.sql.DataSource;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.text.FormattedText;
-import org.cactoos.text.Joined;
 
 /**
  * H2 data source, for unit testing.
@@ -40,7 +40,16 @@ public final class MemH2Source implements DataSource {
      * @param dbname DB name
      */
     public MemH2Source(final String dbname) {
-        this(new org.h2.Driver(), dbname);
+        this(new H2Url(dbname));
+    }
+
+    /**
+     * Public ctor.
+     *
+     * @param url JDBC URL
+     */
+    public MemH2Source(final Url url) {
+        this(new org.h2.Driver(), url);
     }
 
     /**
@@ -50,21 +59,18 @@ public final class MemH2Source implements DataSource {
      * @param dbname DB name
      */
     public MemH2Source(final Driver drvr, final String dbname) {
+        this(drvr, new H2Url(dbname));
+    }
+
+    /**
+     * Public ctor.
+     *
+     * @param drvr H2 Driver
+     * @param url JDBC URL
+     */
+    public MemH2Source(final Driver drvr, final Url url) {
         this.driver = drvr;
-        this.url = new Unchecked<>(
-            new Sticky<>(
-                () -> new FormattedText(
-                    new Joined(
-                        "",
-                        "jdbc:h2:mem:%s;DB_CLOSE_DELAY=-1;",
-                        "INIT=CREATE SCHEMA IF NOT EXISTS %s\\;SET SCHEMA %s"
-                    ),
-                    dbname,
-                    dbname,
-                    dbname
-                ).asString()
-            )
-        );
+        this.url = new Unchecked<>(new Sticky<>(url::asString));
     }
 
     @Override
