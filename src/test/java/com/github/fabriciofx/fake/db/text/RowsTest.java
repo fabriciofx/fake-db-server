@@ -67,7 +67,7 @@ final class RowsTest {
     }
 
     @Test
-    void failsWhenQueryIsInvalid() {
+    void failsWhenTableIsMissing() {
         Assertions.assertThrows(
             SQLException.class,
             () -> new Rows(

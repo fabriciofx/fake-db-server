@@ -126,7 +126,7 @@ final class MemH2ServerTest {
     }
 
     @Test
-    void selectsInsertedEmployees() throws Exception {
+    void readsRowsInsertedThroughConnection() throws Exception {
         try (
             Server<DataSource> server = new MemH2Server(
                 new SqlScript(
@@ -170,7 +170,7 @@ final class MemH2ServerTest {
                     source,
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
-                "H2 server cannot select the inserted employees"
+                "H2 server cannot read rows inserted through a connection"
             );
         }
     }

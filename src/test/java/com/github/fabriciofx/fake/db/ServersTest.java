@@ -81,7 +81,7 @@ final class ServersTest {
     }
 
     @Test
-    void reportsEveryFailure() {
+    void reportsEveryStopFailure() {
         Assertions.assertEquals(
             "Stop of açaí failed",
             Assertions.assertThrows(

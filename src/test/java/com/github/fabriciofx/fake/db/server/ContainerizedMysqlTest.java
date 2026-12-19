@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 final class ContainerizedMysqlTest {
 
     @Test
-    void mustStartAndStop() {
+    void startsAndStops() {
         Assertions.assertDoesNotThrow(
             () -> {
                 try (Server<DataSource> server = new ContainerizedMysql()) {
@@ -39,7 +39,7 @@ final class ContainerizedMysqlTest {
     }
 
     @Test
-    void mustCheckConnection() throws Exception {
+    void answersQueryWithoutScript() throws Exception {
         try (Server<DataSource> server = new ContainerizedMysql()) {
             server.start();
             final DataSource source = server.resource();
@@ -55,7 +55,7 @@ final class ContainerizedMysqlTest {
     }
 
     @Test
-    void selectsInsertedEmployees() throws Exception {
+    void readsRowsInsertedThroughConnection() throws Exception {
         try (
             Server<DataSource> server = new ContainerizedMysql(
                 new SqlScript(
@@ -99,7 +99,7 @@ final class ContainerizedMysqlTest {
                     source,
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
-                "MySQL server cannot select the inserted employees"
+                "MySQL server cannot read rows inserted through a connection"
             );
         }
     }

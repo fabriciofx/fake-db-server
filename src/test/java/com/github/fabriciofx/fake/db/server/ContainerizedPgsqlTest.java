@@ -97,7 +97,7 @@ final class ContainerizedPgsqlTest {
     }
 
     @Test
-    void selectsInsertedEmployees() throws Exception {
+    void readsRowsInsertedThroughConnection() throws Exception {
         try (
             Server<DataSource> server = new ContainerizedPgsql(
                 new SqlScript(
@@ -141,7 +141,7 @@ final class ContainerizedPgsqlTest {
                     source,
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
-                "PostgreSQL server cannot select the inserted employees"
+                "PostgreSQL server cannot read rows inserted through a connection"
             );
         }
     }
