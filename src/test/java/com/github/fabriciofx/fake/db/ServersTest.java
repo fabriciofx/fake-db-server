@@ -4,10 +4,17 @@
  */
 package com.github.fabriciofx.fake.db;
 
+import com.github.fabriciofx.fake.db.script.SqlScript;
+import com.github.fabriciofx.fake.db.server.MemH2Server;
+import com.github.fabriciofx.fake.db.text.Rows;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.sql.DataSource;
+import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
+import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +26,36 @@ import org.junit.jupiter.api.Test;
  * @since 0.0.3
  */
 final class ServersTest {
+
+    @Test
+    void providesResourcesOfStartedServers() throws Exception {
+        try (
+            Servers<DataSource> servers = new Servers<>(
+                new MemH2Server(
+                    new SqlScript(
+                        new TextOf("CREATE TABLE rio AS SELECT 'Tietê' AS nome")
+                    )
+                ),
+                new MemH2Server(
+                    new SqlScript(
+                        new TextOf("CREATE TABLE rio AS SELECT 'Japurá' AS nome")
+                    )
+                )
+            )
+        ) {
+            Assertions.assertEquals(
+                "Tietê|Japurá",
+                new Joined(
+                    new TextOf("|"),
+                    new Mapped<>(
+                        source -> new Rows(source, "SELECT nome FROM rio"),
+                        servers.resources()
+                    )
+                ).asString(),
+                "Servers cannot provide the resources of started servers"
+            );
+        }
+    }
 
     @Test
     void stopsRemainingServersWhenOneFails() {
