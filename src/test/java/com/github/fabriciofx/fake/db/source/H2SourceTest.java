@@ -5,11 +5,15 @@
 package com.github.fabriciofx.fake.db.source;
 
 import com.github.fabriciofx.fake.db.param.H2Param;
+import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.H2Url;
+import com.github.fabriciofx.fake.db.url.MemH2Url;
+import java.nio.file.Path;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests for {@link H2Source}.
@@ -56,7 +60,7 @@ final class H2SourceTest {
             "MANGUE",
             new Rows(
                 new H2Source(
-                    new H2Url(
+                    new MemH2Url(
                         "pantanal",
                         new H2Param(
                             "INIT",
@@ -67,6 +71,22 @@ final class H2SourceTest {
                 "SELECT CURRENT_SCHEMA"
             ).asString(),
             "H2Source cannot connect when a parameter replaces a default"
+        );
+    }
+
+    @Test
+    void keepsDataInFile(@TempDir final Path dir) throws Exception {
+        final Path file = dir.resolve("represa");
+        new SqlScript(
+            new TextOf("CREATE TABLE peixe AS SELECT 'dourado' AS nome")
+        ).run(new H2Source(new H2Url(file)));
+        Assertions.assertEquals(
+            "dourado",
+            new Rows(
+                new H2Source(new H2Url(file)),
+                "SELECT nome FROM peixe"
+            ).asString(),
+            "H2Source cannot keep data in a file between connections"
         );
     }
 }

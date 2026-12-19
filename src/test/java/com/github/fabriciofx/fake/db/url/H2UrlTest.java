@@ -5,11 +5,12 @@
 package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.param.H2Param;
+import java.nio.file.Path;
 import org.cactoos.list.ListOf;
-import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests for {@link H2Url}.
@@ -21,17 +22,26 @@ import org.junit.jupiter.api.Test;
 final class H2UrlTest {
 
     @Test
-    void buildsInMemoryUrlFromDatabaseName() throws Exception {
+    void buildsFileUrlFromPath(@TempDir final Path dir) throws Exception {
         Assertions.assertEquals(
-            new Joined(
-                ";",
-                "jdbc:h2:mem:lagoa",
-                "DB_CLOSE_DELAY=-1",
-                "INIT=CREATE SCHEMA IF NOT EXISTS lagoa\\",
-                "SET SCHEMA lagoa"
+            String.format("jdbc:h2:file:%s", dir.resolve("açude")),
+            new H2Url(dir.resolve("açude")).asString(),
+            "H2Url cannot build a file URL from a path"
+        );
+    }
+
+    @Test
+    void buildsAbsoluteUrlFromRelativePath() throws Exception {
+        Assertions.assertEquals(
+            String.format(
+                "jdbc:h2:file:%s;MODE=Derby",
+                Path.of("várzea").toAbsolutePath()
+            ),
+            new H2Url(
+                Path.of("várzea"),
+                new H2Param("MODE", "Derby")
             ).asString(),
-            new H2Url("lagoa").asString(),
-            "H2Url cannot build an in-memory URL from the database name"
+            "H2Url cannot build an absolute URL from a relative path"
         );
     }
 
@@ -69,50 +79,6 @@ final class H2UrlTest {
                 )
             ).asString(),
             "H2Url cannot append an iterable of parameters"
-        );
-    }
-
-    @Test
-    void replacesDefaultCloseDelay() throws Exception {
-        Assertions.assertEquals(
-            new Joined(
-                ";",
-                "jdbc:h2:mem:restinga",
-                "INIT=CREATE SCHEMA IF NOT EXISTS restinga\\",
-                "SET SCHEMA restinga",
-                "DB_CLOSE_DELAY=17"
-            ).asString(),
-            new H2Url("restinga", new H2Param("DB_CLOSE_DELAY", "17")).asString(),
-            "H2Url cannot replace the default close delay"
-        );
-    }
-
-    @Test
-    void replacesDefaultInit() throws Exception {
-        Assertions.assertEquals(
-            new Joined(
-                ";",
-                "jdbc:h2:mem:caatinga",
-                "DB_CLOSE_DELAY=-1",
-                "INIT=SET @z=43"
-            ).asString(),
-            new H2Url("caatinga", new H2Param("INIT", "SET @z=43")).asString(),
-            "H2Url cannot replace the default init"
-        );
-    }
-
-    @Test
-    void replacesDefaultRegardlessOfCase() throws Exception {
-        Assertions.assertEquals(
-            new Joined(
-                ";",
-                "jdbc:h2:mem:cerrado",
-                "INIT=CREATE SCHEMA IF NOT EXISTS cerrado\\",
-                "SET SCHEMA cerrado",
-                "db_close_delay=23"
-            ).asString(),
-            new H2Url("cerrado", new H2Param("db_close_delay", "23")).asString(),
-            "H2Url kept a default given in lower case"
         );
     }
 }

@@ -6,19 +6,16 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
-import com.github.fabriciofx.fake.db.param.H2Param;
+import java.nio.file.Path;
 import org.cactoos.Text;
-import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
-import org.cactoos.iterable.Joined;
 import org.cactoos.text.FormattedText;
 
 /**
  * H2 JDBC URL.
  *
- * <p>When built from a database name, it addresses an in-memory database
- * that outlives its connections and has a schema with the same name. Each of
- * these defaults gives way to a parameter with the same name.</p>
+ * <p>When built from a path, it addresses a database stored in a file, which
+ * H2 creates when missing.</p>
  *
  * @since 0.0.3
  */
@@ -32,42 +29,23 @@ public final class H2Url implements Url {
     /**
      * Ctor.
      *
-     * @param dbname Database name
+     * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final String dbname, final Param... params) {
-        this(dbname, new IterableOf<>(params));
+    public H2Url(final Path file, final Param... params) {
+        this(file, new IterableOf<>(params));
     }
 
     /**
      * Ctor.
      *
-     * @param dbname Database name
+     * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final String dbname, final Iterable<Param> params) {
+    public H2Url(final Path file, final Iterable<Param> params) {
         this(
-            new FormattedText("jdbc:h2:mem:%s", dbname),
-            new Joined<Param>(
-                new Filtered<>(
-                    preset -> !new Filtered<>(
-                        param -> param.name().equalsIgnoreCase(preset.name()),
-                        params
-                    ).iterator().hasNext(),
-                    new IterableOf<Param>(
-                        new H2Param("DB_CLOSE_DELAY", "-1"),
-                        new H2Param(
-                            "INIT",
-                            String.format(
-                                "CREATE SCHEMA IF NOT EXISTS %s;SET SCHEMA %s",
-                                dbname,
-                                dbname
-                            )
-                        )
-                    )
-                ),
-                params
-            )
+            new FormattedText("jdbc:h2:file:%s", file.toAbsolutePath()),
+            params
         );
     }
 

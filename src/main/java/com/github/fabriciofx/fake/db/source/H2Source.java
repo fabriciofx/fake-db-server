@@ -6,7 +6,7 @@
 package com.github.fabriciofx.fake.db.source;
 
 import com.github.fabriciofx.fake.db.Url;
-import com.github.fabriciofx.fake.db.url.H2Url;
+import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.Driver;
@@ -40,7 +40,7 @@ public final class H2Source implements DataSource {
      * @param dbname DB name
      */
     public H2Source(final String dbname) {
-        this(new H2Url(dbname));
+        this(new MemH2Url(dbname));
     }
 
     /**
@@ -59,7 +59,7 @@ public final class H2Source implements DataSource {
      * @param dbname DB name
      */
     public H2Source(final Driver drvr, final String dbname) {
-        this(drvr, new H2Url(dbname));
+        this(drvr, new MemH2Url(dbname));
     }
 
     /**
