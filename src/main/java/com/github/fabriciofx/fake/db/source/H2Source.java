@@ -14,8 +14,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
-import org.cactoos.scalar.Sticky;
-import org.cactoos.scalar.Unchecked;
+import org.cactoos.text.UncheckedText;
 
 /**
  * H2 data source, for unit testing.
@@ -27,7 +26,7 @@ public final class H2Source implements DataSource {
     /**
      * JDBC URL.
      */
-    private final Unchecked<String> url;
+    private final Url url;
 
     /**
      * H2 driver.
@@ -70,12 +69,15 @@ public final class H2Source implements DataSource {
      */
     public H2Source(final Driver drvr, final Url url) {
         this.driver = drvr;
-        this.url = new Unchecked<>(new Sticky<>(url::asString));
+        this.url = url;
     }
 
     @Override
     public Connection getConnection() throws SQLException {
-        return this.driver.connect(this.url.value(), new Properties());
+        return this.driver.connect(
+            new UncheckedText(this.url).asString(),
+            new Properties()
+        );
     }
 
     @Override
@@ -86,7 +88,10 @@ public final class H2Source implements DataSource {
         final Properties props = new Properties();
         props.put("user", username);
         props.put("password", password);
-        return this.driver.connect(this.url.value(), props);
+        return this.driver.connect(
+            new UncheckedText(this.url).asString(),
+            props
+        );
     }
 
     @Override
