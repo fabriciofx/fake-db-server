@@ -5,12 +5,12 @@
 package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import javax.sql.DataSource;
 import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
@@ -28,7 +28,7 @@ final class H2ServerTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<DataSource> server = new H2Server()) {
+        try (Server<Source> server = new H2Server()) {
             server.start();
             Assertions.assertEquals(
                 "cajá:437",
@@ -44,7 +44,7 @@ final class H2ServerTest {
     @Test
     void runsScriptOnStart() throws Exception {
         try (
-            Server<DataSource> server = new H2Server(
+            Server<Source> server = new H2Server(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -69,10 +69,10 @@ final class H2ServerTest {
     @Test
     void isolatesDatabaseFromOtherServers() throws Exception {
         try (
-            Server<DataSource> first = new H2Server(
+            Server<Source> first = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE ilha (código INT)"))
             );
-            Server<DataSource> second = new H2Server()
+            Server<Source> second = new H2Server()
         ) {
             first.start();
             second.start();
@@ -90,7 +90,7 @@ final class H2ServerTest {
     @Test
     void discardsDataAfterStop() throws Exception {
         try (
-            Server<DataSource> server = new H2Server(
+            Server<Source> server = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE nuvem (altura INT)"))
             )
         ) {
@@ -109,9 +109,9 @@ final class H2ServerTest {
 
     @Test
     void discardsDataAfterClose() throws Exception {
-        final DataSource source;
+        final Source source;
         try (
-            Server<DataSource> server = new H2Server(
+            Server<Source> server = new H2Server(
                 new SqlScript(new TextOf("CREATE TABLE maré (nível INT)"))
             )
         ) {
@@ -128,7 +128,7 @@ final class H2ServerTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<DataSource> server = new H2Server(
+            Server<Source> server = new H2Server(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -142,7 +142,7 @@ final class H2ServerTest {
             )
         ) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (
                     PreparedStatement insert = connection.prepareStatement(

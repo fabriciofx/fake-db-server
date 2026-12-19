@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.RandomName;
@@ -23,12 +24,12 @@ import org.cactoos.scalar.Sticky;
  * @checkstyle IllegalCatchCheck (500 lines)
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
-public final class H2Server implements Server<DataSource> {
+public final class H2Server implements Server<Source> {
 
     /**
      * The Database source.
      */
-    private final Scalar<DataSource> source;
+    private final Scalar<Source> source;
 
     /**
      * SQL Script to initialize the database.
@@ -73,7 +74,7 @@ public final class H2Server implements Server<DataSource> {
     }
 
     @Override
-    public DataSource resource() throws Exception {
+    public Source resource() throws Exception {
         return this.source.value();
     }
 

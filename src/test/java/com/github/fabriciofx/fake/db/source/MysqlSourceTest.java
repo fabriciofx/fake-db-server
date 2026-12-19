@@ -5,12 +5,12 @@
 package com.github.fabriciofx.fake.db.source;
 
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.server.ContainerizedMysql;
 import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
-import javax.sql.DataSource;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -84,7 +84,7 @@ final class MysqlSourceTest {
 
     @Test
     void connectsWithoutSsl() throws Exception {
-        try (Server<DataSource> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new ContainerizedMysql()) {
             server.start();
             Assertions.assertEquals(
                 "Ssl_cipher:",
@@ -126,9 +126,9 @@ final class MysqlSourceTest {
 
     @Test
     void refusesUnknownCredentials() throws Exception {
-        try (Server<DataSource> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new ContainerizedMysql()) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             Assertions.assertThrows(
                 SQLException.class,
                 () -> source.getConnection("joão", "s3nh@-errada").close(),

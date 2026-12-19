@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.MysqlSource;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
@@ -23,7 +24,7 @@ import org.testcontainers.utility.DockerImageName;
  *
  * @since 0.0.1
  */
-public final class ContainerizedMysql implements Server<DataSource> {
+public final class ContainerizedMysql implements Server<Source> {
 
     /**
      * The container.
@@ -72,7 +73,7 @@ public final class ContainerizedMysql implements Server<DataSource> {
     }
 
     @Override
-    public DataSource resource() throws Exception {
+    public Source resource() throws Exception {
         return new MysqlSource(
             new MysqlUrl(
                 new TextOf(this.container.value().getJdbcUrl())

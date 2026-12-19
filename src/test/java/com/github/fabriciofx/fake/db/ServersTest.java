@@ -10,7 +10,6 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import javax.sql.DataSource;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
@@ -30,7 +29,7 @@ final class ServersTest {
     @Test
     void providesResourcesOfStartedServers() throws Exception {
         try (
-            Servers<DataSource> servers = new Servers<>(
+            Servers<Source> servers = new Servers<>(
                 new H2Server(
                     new SqlScript(
                         new TextOf("CREATE TABLE rio AS SELECT 'Tietê' AS nome")

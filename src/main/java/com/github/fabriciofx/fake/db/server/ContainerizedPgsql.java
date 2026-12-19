@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.PgsqlSource;
 import com.github.fabriciofx.fake.db.url.PgsqlUrl;
@@ -22,7 +23,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  *
  * @since 0.0.1
  */
-public final class ContainerizedPgsql implements Server<DataSource> {
+public final class ContainerizedPgsql implements Server<Source> {
 
     /**
      * The container.
@@ -67,7 +68,7 @@ public final class ContainerizedPgsql implements Server<DataSource> {
     }
 
     @Override
-    public DataSource resource() throws Exception {
+    public Source resource() throws Exception {
         return new PgsqlSource(
             new PgsqlUrl(
                 new TextOf(this.container.value().getJdbcUrl())

@@ -5,13 +5,13 @@
 package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
-import javax.sql.DataSource;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ final class ContainerizedPgsqlTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<DataSource> server = new ContainerizedPgsql()) {
+        try (Server<Source> server = new ContainerizedPgsql()) {
             server.start();
             Assertions.assertEquals(
                 "açaí:391",
@@ -46,7 +46,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void runsScriptOnStart() throws Exception {
         try (
-            Server<DataSource> server = new ContainerizedPgsql(
+            Server<Source> server = new ContainerizedPgsql(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -70,9 +70,9 @@ final class ContainerizedPgsqlTest {
 
     @Test
     void refusesConnectionAfterStop() throws Exception {
-        try (Server<DataSource> server = new ContainerizedPgsql()) {
+        try (Server<Source> server = new ContainerizedPgsql()) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             server.stop();
             Assertions.assertThrows(
                 SQLException.class,
@@ -84,8 +84,8 @@ final class ContainerizedPgsqlTest {
 
     @Test
     void refusesConnectionAfterClose() throws Exception {
-        final DataSource source;
-        try (Server<DataSource> server = new ContainerizedPgsql()) {
+        final Source source;
+        try (Server<Source> server = new ContainerizedPgsql()) {
             server.start();
             source = server.resource();
         }
@@ -99,7 +99,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<DataSource> server = new ContainerizedPgsql(
+            Server<Source> server = new ContainerizedPgsql(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -113,7 +113,7 @@ final class ContainerizedPgsqlTest {
             )
         ) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (
                     PreparedStatement insert = connection.prepareStatement(

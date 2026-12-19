@@ -5,12 +5,12 @@
 package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
-import javax.sql.DataSource;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ final class ContainerizedMysqlTest {
     void startsAndStops() {
         Assertions.assertDoesNotThrow(
             () -> {
-                try (Server<DataSource> server = new ContainerizedMysql()) {
+                try (Server<Source> server = new ContainerizedMysql()) {
                     server.start();
                     server.stop();
                 }
@@ -40,9 +40,9 @@ final class ContainerizedMysqlTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<DataSource> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new ContainerizedMysql()) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (Statement statement = connection.createStatement()) {
                     Assertions.assertTrue(
@@ -57,7 +57,7 @@ final class ContainerizedMysqlTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<DataSource> server = new ContainerizedMysql(
+            Server<Source> server = new ContainerizedMysql(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -71,7 +71,7 @@ final class ContainerizedMysqlTest {
             )
         ) {
             server.start();
-            final DataSource source = server.resource();
+            final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (
                     PreparedStatement insert = connection.prepareStatement(
