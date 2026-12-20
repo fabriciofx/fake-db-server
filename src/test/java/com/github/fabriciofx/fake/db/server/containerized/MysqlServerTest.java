@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.server;
+package com.github.fabriciofx.fake.db.server.containerized;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
@@ -21,21 +21,21 @@ import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.IsTrue;
 
 /**
- * Tests for {@link ContainerizedMysql}.
+ * Tests for {@link MysqlServer}.
  *
  * <p>There is no thread-safety guarantee.</p>
  *
  * @since 0.0.1
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
-final class ContainerizedMysqlTest {
+final class MysqlServerTest {
 
     @Test
     void startsAndStops() {
         new Assertion<>(
             "MySQL server cannot start and stop",
             () -> {
-                try (Server<Source> server = new ContainerizedMysql()) {
+                try (Server<Source> server = new MysqlServer()) {
                     server.start();
                     server.stop();
                 }
@@ -47,7 +47,7 @@ final class ContainerizedMysqlTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<Source> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new MysqlServer()) {
             server.start();
             final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
@@ -65,7 +65,7 @@ final class ContainerizedMysqlTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<Source> server = new ContainerizedMysql(
+            Server<Source> server = new MysqlServer(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -117,7 +117,7 @@ final class ContainerizedMysqlTest {
     @Test
     void providesSameDatabaseOnEachResource() throws Exception {
         try (
-            Server<Source> server = new ContainerizedMysql(
+            Server<Source> server = new MysqlServer(
                 new SqlScript(
                     new Joined(
                         " ",

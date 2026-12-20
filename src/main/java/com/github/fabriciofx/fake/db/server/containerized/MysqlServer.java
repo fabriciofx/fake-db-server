@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.server;
+package com.github.fabriciofx.fake.db.server.containerized;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
@@ -18,11 +18,11 @@ import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * MySQL server, for unit testing.
+ * Containerized MySQL server, for unit testing.
  *
  * @since 0.0.1
  */
-public final class ContainerizedMysql implements Server<Source> {
+public final class MysqlServer implements Server<Source> {
 
     /**
      * The container.
@@ -37,7 +37,7 @@ public final class ContainerizedMysql implements Server<Source> {
     /**
      * Ctor.
      */
-    public ContainerizedMysql() {
+    public MysqlServer() {
         this(new EmptyScript());
     }
 
@@ -46,7 +46,7 @@ public final class ContainerizedMysql implements Server<Source> {
      *
      * @param script SQL Script to initialize the database
      */
-    public ContainerizedMysql(final Script<Source> script) {
+    public MysqlServer(final Script<Source> script) {
         this.scalar = new Unchecked<>(
             new Sticky<>(
                 () -> new MySQLContainer(

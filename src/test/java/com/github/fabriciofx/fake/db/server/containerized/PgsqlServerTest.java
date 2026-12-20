@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.server;
+package com.github.fabriciofx.fake.db.server.containerized;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
@@ -22,7 +22,7 @@ import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
- * Tests for {@link ContainerizedPgsql}.
+ * Tests for {@link PgsqlServer}.
  *
  * <p>There is no thread-safety guarantee.</p>
  *
@@ -30,11 +30,11 @@ import org.llorllale.cactoos.matchers.Throws;
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
 @Timeout(value = 5L, unit = TimeUnit.MINUTES)
-final class ContainerizedPgsqlTest {
+final class PgsqlServerTest {
 
     @Test
     void answersQueryWithoutScript() throws Exception {
-        try (Server<Source> server = new ContainerizedPgsql()) {
+        try (Server<Source> server = new PgsqlServer()) {
             server.start();
             new Assertion<>(
                 "PostgreSQL server cannot answer a query",
@@ -50,7 +50,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void appliesScriptOnStart() throws Exception {
         try (
-            Server<Source> server = new ContainerizedPgsql(
+            Server<Source> server = new PgsqlServer(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -74,7 +74,7 @@ final class ContainerizedPgsqlTest {
 
     @Test
     void refusesConnectionAfterStop() throws Exception {
-        try (Server<Source> server = new ContainerizedPgsql()) {
+        try (Server<Source> server = new PgsqlServer()) {
             server.start();
             final Source source = server.resource();
             server.stop();
@@ -89,7 +89,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void refusesConnectionAfterClose() throws Exception {
         final Source source;
-        try (Server<Source> server = new ContainerizedPgsql()) {
+        try (Server<Source> server = new PgsqlServer()) {
             server.start();
             source = server.resource();
         }
@@ -103,7 +103,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void readsRowsInsertedThroughConnection() throws Exception {
         try (
-            Server<Source> server = new ContainerizedPgsql(
+            Server<Source> server = new PgsqlServer(
                 new SqlScript(
                     new Joined(
                         " ",
@@ -155,7 +155,7 @@ final class ContainerizedPgsqlTest {
     @Test
     void providesSameDatabaseOnEachResource() throws Exception {
         try (
-            Server<Source> server = new ContainerizedPgsql(
+            Server<Source> server = new PgsqlServer(
                 new SqlScript(
                     new Joined(
                         " ",

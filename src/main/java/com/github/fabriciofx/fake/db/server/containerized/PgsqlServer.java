@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db.server;
+package com.github.fabriciofx.fake.db.server.containerized;
 
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Server;
@@ -17,11 +17,11 @@ import org.cactoos.text.TextOf;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * PostgreSQL server, for unit testing.
+ * Containerized PostgreSQL server, for unit testing.
  *
  * @since 0.0.1
  */
-public final class ContainerizedPgsql implements Server<Source> {
+public final class PgsqlServer implements Server<Source> {
 
     /**
      * The container.
@@ -36,7 +36,7 @@ public final class ContainerizedPgsql implements Server<Source> {
     /**
      * Ctor.
      */
-    public ContainerizedPgsql() {
+    public PgsqlServer() {
         this(new EmptyScript());
     }
 
@@ -45,7 +45,7 @@ public final class ContainerizedPgsql implements Server<Source> {
      *
      * @param script SQL Script to initialize the database
      */
-    public ContainerizedPgsql(final Script<Source> script) {
+    public PgsqlServer(final Script<Source> script) {
         this.scalar = new Unchecked<>(
             new Sticky<>(
                 () -> new PostgreSQLContainer("postgres:latest")

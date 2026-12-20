@@ -6,7 +6,7 @@ package com.github.fabriciofx.fake.db.source;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
-import com.github.fabriciofx.fake.db.server.ContainerizedMysql;
+import com.github.fabriciofx.fake.db.server.containerized.MysqlServer;
 import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.sql.SQLException;
@@ -87,7 +87,7 @@ final class MysqlSourceTest {
 
     @Test
     void connectsWithoutSsl() throws Exception {
-        try (Server<Source> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new MysqlServer()) {
             server.start();
             new Assertion<>(
                 "MysqlSource encrypted the connection with SSL",
@@ -129,7 +129,7 @@ final class MysqlSourceTest {
 
     @Test
     void refusesUnknownCredentials() throws Exception {
-        try (Server<Source> server = new ContainerizedMysql()) {
+        try (Server<Source> server = new MysqlServer()) {
             server.start();
             final Source source = server.resource();
             new Assertion<>(
