@@ -23,12 +23,12 @@ public final class PgsqlParam implements Param {
     /**
      * Name.
      */
-    private final String label;
+    private final String name;
 
     /**
      * Value.
      */
-    private final String content;
+    private final String value;
 
     /**
      * Ctor.
@@ -37,18 +37,18 @@ public final class PgsqlParam implements Param {
      * @param value Value
      */
     public PgsqlParam(final String name, final String value) {
-        this.label = name;
-        this.content = value;
+        this.name = name;
+        this.value = value;
     }
 
     @Override
     public String name() throws Exception {
-        if (PGProperty.forName(this.label) == null) {
+        if (PGProperty.forName(this.name) == null) {
             throw new IllegalArgumentException(
-                String.format("Unknown PostgreSQL parameter '%s'", this.label)
+                String.format("Unknown PostgreSQL parameter '%s'", this.name)
             );
         }
-        return this.label;
+        return this.name;
     }
 
     @Override
@@ -57,19 +57,19 @@ public final class PgsqlParam implements Param {
         if (
             choices != null
                 && Arrays.stream(choices).noneMatch(
-                    this.content::equalsIgnoreCase
+                    this.value::equalsIgnoreCase
                 )
         ) {
             throw new IllegalArgumentException(
                 String.format(
                     "Invalid value '%s' for PostgreSQL parameter '%s', expected one of %s",
-                    this.content,
-                    this.label,
+                    this.value,
+                    this.name,
                     Arrays.toString(choices)
                 )
             );
         }
-        return this.content;
+        return this.value;
     }
 
     @Override

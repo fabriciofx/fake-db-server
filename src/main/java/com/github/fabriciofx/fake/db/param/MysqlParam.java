@@ -22,12 +22,12 @@ public final class MysqlParam implements Param {
     /**
      * Name.
      */
-    private final String label;
+    private final String name;
 
     /**
      * Value.
      */
-    private final String content;
+    private final String value;
 
     /**
      * Ctor.
@@ -36,26 +36,26 @@ public final class MysqlParam implements Param {
      * @param value Value
      */
     public MysqlParam(final String name, final String value) {
-        this.label = name;
-        this.content = value;
+        this.name = name;
+        this.value = value;
     }
 
     @Override
     public String name() throws Exception {
-        if (PropertyKey.fromValue(this.label) == null) {
+        if (PropertyKey.fromValue(this.name) == null) {
             throw new IllegalArgumentException(
-                String.format("Unknown MySQL parameter '%s'", this.label)
+                String.format("Unknown MySQL parameter '%s'", this.name)
             );
         }
-        return this.label;
+        return this.name;
     }
 
     @Override
     public String value() throws Exception {
         PropertyDefinitions
             .getPropertyDefinition(PropertyKey.fromValue(this.name()))
-            .parseObject(this.content, null);
-        return this.content;
+            .parseObject(this.value, null);
+        return this.value;
     }
 
     @Override

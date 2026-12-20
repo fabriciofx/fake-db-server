@@ -20,12 +20,12 @@ public final class H2Param implements Param {
     /**
      * Name.
      */
-    private final String label;
+    private final String name;
 
     /**
      * Value.
      */
-    private final String content;
+    private final String value;
 
     /**
      * Ctor.
@@ -34,24 +34,24 @@ public final class H2Param implements Param {
      * @param value Value
      */
     public H2Param(final String name, final String value) {
-        this.label = name;
-        this.content = value;
+        this.name = name;
+        this.value = value;
     }
 
     @Override
     public String name() throws Exception {
         new ConnectionInfo(
-            String.format("jdbc:h2:mem:;%s=TRUE", this.label),
+            String.format("jdbc:h2:mem:;%s=TRUE", this.name),
             new Properties(),
             "",
             "file user"
         );
-        return this.label;
+        return this.name;
     }
 
     @Override
     public String value() throws Exception {
-        return this.content;
+        return this.value;
     }
 
     @Override
