@@ -93,9 +93,47 @@ public final class PgsqlUrl implements Url {
         final Text database,
         final Iterable<? extends PgsqlParam<?>> params
     ) {
+        this(new TextOf(hostname), port, database, params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public PgsqlUrl(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final PgsqlParam<?>... params
+    ) {
+        this(hostname, port, database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public PgsqlUrl(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final Iterable<? extends PgsqlParam<?>> params
+    ) {
         this(
             new Concatenated(
-                new FormattedText("jdbc:postgresql://%s:%d/", hostname, port),
+                new TextOf("jdbc:postgresql://"),
+                hostname,
+                new FormattedText(":%d/", port),
                 database
             ),
             params

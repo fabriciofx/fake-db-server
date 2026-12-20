@@ -114,4 +114,18 @@ final class PgsqlUrlTest {
             new IsText("jdbc:postgresql://vm9:7219/planalto")
         ).affirm();
     }
+
+    @Test
+    void buildsUrlFromHostGivenAsText() {
+        new Assertion<>(
+            "PgsqlUrl cannot build a URL from a host given as text",
+            new PgsqlUrl(
+                new TextOf("vm5"),
+                6553,
+                new TextOf("cascata"),
+                new PgsqlParam<>("loginTimeout", 47)
+            ),
+            new IsText("jdbc:postgresql://vm5:6553/cascata?loginTimeout=47")
+        ).affirm();
+    }
 }

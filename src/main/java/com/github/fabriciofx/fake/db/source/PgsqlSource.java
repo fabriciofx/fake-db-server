@@ -15,8 +15,6 @@ import java.util.logging.Logger;
 import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.text.Concatenated;
-import org.cactoos.text.FormattedText;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -171,18 +169,7 @@ public final class PgsqlSource implements Source {
         final Text username,
         final Text password
     ) {
-        this(
-            new PgsqlUrl(
-                new Concatenated(
-                    new TextOf("jdbc:postgresql://"),
-                    hostname,
-                    new FormattedText(":%d/", port),
-                    database
-                )
-            ),
-            username,
-            password
-        );
+        this(new PgsqlUrl(hostname, port, database), username, password);
     }
 
     /**
