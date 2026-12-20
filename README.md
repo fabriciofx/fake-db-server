@@ -1,0 +1,234 @@
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+SPDX-License-Identifier: MIT
+-->
+
+# Fake DB Server
+
+[![EO principles respected here](https://www.elegantobjects.org/badge.svg)](https://www.elegantobjects.org)
+
+[![Maven Central](https://img.shields.io/maven-central/v/com.github.fabriciofx/fake-db-server.svg)](https://central.sonatype.com/artifact/com.github.fabriciofx/fake-db-server)
+[![Javadoc](https://www.javadoc.io/badge/com.github.fabriciofx/fake-db-server.svg)](https://www.javadoc.io/doc/com.github.fabriciofx/fake-db-server)
+[![Build](https://github.com/fabriciofx/fake-db-server/actions/workflows/java-build-with-docker.yml/badge.svg)](https://github.com/fabriciofx/fake-db-server/actions/workflows/java-build-with-docker.yml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.txt)
+
+## Introduction
+
+**Fake DB Server** is a Java library that provides disposable database servers
+for tests. A test starts a server, gets a `javax.sql.DataSource` from it, and
+throws everything away when it ends.
+
+| Server        | Database   | Runs in                         | Needs Docker |
+|---------------|------------|---------------------------------|--------------|
+| `H2Server`    | H2         | memory, inside the JVM          | no           |
+| `MysqlServer` | MySQL      | a container (`Testcontainers`)  | yes          |
+| `PgsqlServer` | PostgreSQL | a container (`Testcontainers`)  | yes          |
+
+All of them implement the same interface, so the same test can run on any of
+these databases.
+
+## How to use
+
+Add the dependency to your `pom.xml`:
+
+```xml
+<dependency>
+  <groupId>com.github.fabriciofx</groupId>
+  <artifactId>fake-db-server</artifactId>
+  <version>0.0.1</version>
+  <scope>test</scope>
+</dependency>
+```
+
+It requires Java 21 or later. `MysqlServer` and `PgsqlServer` also require a
+running [Docker](https://www.docker.com/).
+
+### Quick start
+
+A complete [JUnit](https://junit.org/) test, with a database that is created
+from an SQL script:
+
+```java
+import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
+import com.github.fabriciofx.fake.db.script.SqlScript;
+import com.github.fabriciofx.fake.db.server.H2Server;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import org.cactoos.text.TextOf;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+final class BookTest {
+
+    @Test
+    void findsBook() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new SqlScript(
+                    new TextOf(
+                        """
+                        CREATE TABLE book (id INT, title VARCHAR(50));
+                        INSERT INTO book VALUES (1, 'Dom Casmurro');
+                        """
+                    )
+                )
+            )
+        ) {
+            server.start();
+            try (
+                Connection connection = server.resource().getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet rows = statement.executeQuery(
+                    "SELECT title FROM book WHERE id = 1"
+                )
+            ) {
+                rows.next();
+                Assertions.assertEquals(
+                    "Dom Casmurro",
+                    rows.getString("title"),
+                    "Book was not found"
+                );
+            }
+        }
+    }
+}
+```
+
+## API
+
+| Interface   | Represents                                  | Implementations                                |
+|-------------|---------------------------------------------|------------------------------------------------|
+| `Server<T>` | a server that can be started and stopped    | `H2Server`, `MysqlServer`, `PgsqlServer`       |
+| `Source`    | a `DataSource` that knows its URL           | `H2Source`, `MysqlSource`, `PgsqlSource`       |
+| `Script<T>` | SQL code that initializes a database        | `SqlScript`, `EmptyScript`                     |
+| `Url`       | the JDBC URL of a database                  | `H2Url`, `MemH2Url`, `MysqlUrl`, `PgsqlUrl`    |
+| `Param`     | a validated parameter of a JDBC URL         | `H2Param`, `MysqlParam`, `PgsqlParam`          |
+
+There is also `Servers<T>`, a class that handles many servers at once.
+
+### Server
+
+```java
+public interface Server<T> extends AutoCloseable {
+    void start() throws Exception;
+    void stop() throws Exception;
+    T resource() throws Exception;
+    void close() throws IOException;
+}
+```
+
+- `start()` starts the server and applies its script;
+- `resource()` provides a new `Source` on each call, always to the same
+  database;
+- `stop()` and `close()` stop the server and discard its data.
+
+To change the database, change the server:
+
+```java
+try (Server<Source> server = new PgsqlServer()) {
+    server.start();
+    final DataSource source = server.resource();
+}
+```
+
+### Script
+
+`SqlScript` accepts the SQL code as a `Text` or an `Input`, both from
+[Cactoos](https://github.com/yegor256/cactoos). For example, from a file in the
+classpath:
+
+```java
+new MysqlServer(
+    new SqlScript(
+        new ResourceOf("schema.sql")
+    )
+);
+```
+
+Lines that start with `--` or `//` are ignored. Statements are split at every
+`;`, so a script cannot have a `;` inside a string or a stored procedure.
+
+### Servers
+
+`Servers` starts all its servers when the resources are requested and stops
+them all when it is closed, even if one of them fails to stop:
+
+```java
+final Script<Source> script = new SqlScript(
+    new TextOf("CREATE TABLE city (name VARCHAR(50))")
+);
+try (
+    Servers<Source> servers = new Servers<>(
+        new H2Server(script),
+        new MysqlServer(script),
+        new PgsqlServer(script)
+    )
+) {
+    for (final Source source : servers.resources()) {
+        System.out.println(source.url().asString());
+    }
+}
+```
+
+Call `resources()` only once, because each call starts the servers again.
+
+### Source
+
+A `Source` can also be used without a server, to connect to a database that
+already exists:
+
+```java
+final Source memory = new H2Source("library");
+final Source file = new H2Source(new H2Url(Path.of("target/library")));
+final Source mysql = new MysqlSource(
+    "localhost", 3306, "library", "user", "secret"
+);
+final Source pgsql = new PgsqlSource(
+    "localhost", 5432, "library", "user", "secret"
+);
+```
+
+### Url and Param
+
+A `Url` accepts only the parameters of its own database. The name of a parameter
+is validated when the URL is used, and so is its value in MySQL and PostgreSQL:
+
+```java
+final Url pgsql = new PgsqlUrl(
+    "localhost",
+    5432,
+    "library",
+    new PgsqlParam("sslmode", "disable"),
+    new PgsqlParam("loginTimeout", "10")
+);
+pgsql.asString();
+```
+
+It builds this URL:
+
+```text
+jdbc:postgresql://localhost:5432/library?sslmode=disable&loginTimeout=10
+```
+
+Some URLs have defaults:
+
+- `MemH2Url` keeps the database alive between connections and creates a schema
+  with the same name. Each default is replaced by a parameter with the same
+  name;
+- `MysqlUrl` adds `useSSL=false` and `serverTimezone=UTC`, unless one of them is
+  given.
+
+## Contributing
+
+Fork the repository, make the changes and open a pull request. Before that, run
+the full build, which needs JDK 21 or later and a running Docker:
+
+```bash
+mvn clean verify -Pqulice
+```
+
+## License
+
+Fake DB Server is licensed under the [MIT License](LICENSE.txt).
