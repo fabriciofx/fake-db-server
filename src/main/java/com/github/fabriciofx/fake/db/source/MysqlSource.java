@@ -16,8 +16,6 @@ import java.util.logging.Logger;
 import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
-import org.cactoos.text.Concatenated;
-import org.cactoos.text.FormattedText;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 
@@ -193,18 +191,7 @@ public final class MysqlSource implements Source {
         final Text username,
         final Text password
     ) {
-        this(
-            new MysqlUrl(
-                new Concatenated(
-                    new TextOf("jdbc:mysql://"),
-                    hostname,
-                    new FormattedText(":%d/", port),
-                    database
-                )
-            ),
-            username,
-            password
-        );
+        this(new MysqlUrl(hostname, port, database), username, password);
     }
 
     /**

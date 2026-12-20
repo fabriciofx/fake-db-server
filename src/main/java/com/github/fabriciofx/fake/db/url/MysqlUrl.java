@@ -12,6 +12,9 @@ import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
 import org.cactoos.iterable.Joined;
+import org.cactoos.text.Concatenated;
+import org.cactoos.text.FormattedText;
+import org.cactoos.text.TextOf;
 
 /**
  * MySQL JDBC URL with default SSL and time zone parameters.
@@ -19,6 +22,7 @@ import org.cactoos.iterable.Joined;
  * <p>The defaults are left out when the URL already has any of them.</p>
  *
  * @since 0.0.1
+ * @checkstyle ParameterNumberCheck (500 lines)
  */
 public final class MysqlUrl implements Url {
 
@@ -26,6 +30,50 @@ public final class MysqlUrl implements Url {
      * JDBC URL.
      */
     private final Url url;
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final MysqlParam<?>... params
+    ) {
+        this(hostname, port, database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final Iterable<? extends MysqlParam<?>> params
+    ) {
+        this(
+            new Concatenated(
+                new TextOf("jdbc:mysql://"),
+                hostname,
+                new FormattedText(":%d/", port),
+                database
+            ),
+            params
+        );
+    }
 
     /**
      * Ctor.

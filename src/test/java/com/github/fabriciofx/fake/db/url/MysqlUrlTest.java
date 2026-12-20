@@ -170,4 +170,20 @@ final class MysqlUrlTest {
             new IsEqual<>(new ListOf<>("connectTimeout=271"))
         ).affirm();
     }
+
+    @Test
+    void buildsUrlFromHostGivenAsText() {
+        new Assertion<>(
+            "MysqlUrl cannot build a URL from a host given as text",
+            new MysqlUrl(
+                new TextOf("vm6"),
+                4729,
+                new TextOf("varanda"),
+                new MysqlParam<>("connectTimeout", 53)
+            ),
+            new IsText(
+                "jdbc:mysql://vm6:4729/varanda?connectTimeout=53&useSSL=false&serverTimezone=UTC"
+            )
+        ).affirm();
+    }
 }
