@@ -8,12 +8,15 @@ import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.source.H2Source;
+import com.github.fabriciofx.fake.db.text.Distinct;
+import com.github.fabriciofx.fake.db.text.Drifting;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNot;
@@ -325,5 +328,37 @@ final class H2ServerTest {
                 new IsText("pitanga")
             ).affirm();
         }
+    }
+
+    @Test
+    void keepsDatabaseWhoseNameChangesOnEachRead() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new Randomized(19, 'p', 'e', 'g', 'r', 'o'),
+                new SqlScript(
+                    new TextOf("CREATE TABLE jacare (peso INT); INSERT INTO jacare VALUES (412)")
+                )
+            )
+        ) {
+            server.start();
+            new Assertion<>(
+                "H2 server lost its database when the name changed on a read",
+                new Rows(server.resource(), "SELECT peso FROM jacare"),
+                new IsText("412")
+            ).affirm();
+        }
+    }
+
+    @Test
+    void givesSameDatabaseToConcurrentResources() {
+        final Server<Source> server = new H2Server(
+            new Drifting(40L),
+            new SqlScript(new TextOf("CREATE TABLE arara (cor VARCHAR(9))"))
+        );
+        new Assertion<>(
+            "H2 server gave different databases to concurrent resources",
+            new Distinct(() -> server.resource().url().asString(), 12),
+            new HasValue<>(1)
+        ).affirm();
     }
 }

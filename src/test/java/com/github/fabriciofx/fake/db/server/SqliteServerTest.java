@@ -8,12 +8,15 @@ import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.source.SqliteSource;
+import com.github.fabriciofx.fake.db.text.Distinct;
+import com.github.fabriciofx.fake.db.text.Drifting;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNot;
@@ -323,5 +326,37 @@ final class SqliteServerTest {
                 new IsText("ipê")
             ).affirm();
         }
+    }
+
+    @Test
+    void keepsDatabaseWhoseNameChangesOnEachRead() throws Exception {
+        try (
+            Server<Source> server = new SqliteServer(
+                new Randomized(21, 's', 'u', 'r', 'i', 'k'),
+                new SqlScript(
+                    new TextOf("CREATE TABLE sucuri (metros INT); INSERT INTO sucuri VALUES (9)")
+                )
+            )
+        ) {
+            server.start();
+            new Assertion<>(
+                "SQLite server lost its database when the name changed on a read",
+                new Rows(server.resource(), "SELECT metros FROM sucuri"),
+                new IsText("9")
+            ).affirm();
+        }
+    }
+
+    @Test
+    void givesSameDatabaseToConcurrentResources() {
+        final Server<Source> server = new SqliteServer(
+            new Drifting(40L),
+            new SqlScript(new TextOf("CREATE TABLE tatu (casco INT)"))
+        );
+        new Assertion<>(
+            "SQLite server gave different databases to concurrent resources",
+            new Distinct(() -> server.resource().url().asString(), 12),
+            new HasValue<>(1)
+        ).affirm();
     }
 }

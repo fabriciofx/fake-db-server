@@ -6,14 +6,19 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.H2Param;
+import com.github.fabriciofx.fake.db.text.Distinct;
+import com.github.fabriciofx.fake.db.text.Drifting;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.MatchesRegex;
 
 /**
  * Tests for {@link MemH2Url}.
@@ -144,6 +149,36 @@ final class MemH2UrlTest {
                     "SET SCHEMA varzea"
                 )
             )
+        ).affirm();
+    }
+
+    @Test
+    void usesSameNameForDatabaseAndSchema() {
+        new Assertion<>(
+            "MemH2Url named the schema differently from the database",
+            new MemH2Url(new Randomized(13, 'j', 'w', 'y', 'b', 'n')),
+            new MatchesRegex(
+                "jdbc:h2:mem:(\\w+);DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS \\1\\\\;SET SCHEMA \\1"
+            )
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final MemH2Url url = new MemH2Url(new Randomized(9, 'd', 'f', 'u', 's', 'l'));
+        new Assertion<>(
+            "MemH2Url changed between two reads",
+            url,
+            new IsText(url.asString())
+        ).affirm();
+    }
+
+    @Test
+    void givesSameUrlToConcurrentReaders() {
+        new Assertion<>(
+            "MemH2Url gave different URLs to concurrent readers",
+            new Distinct(new MemH2Url(new Drifting(40L)), 11),
+            new HasValue<>(1)
         ).affirm();
     }
 }

@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.SqliteParam;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
@@ -90,6 +91,16 @@ final class MemSqliteUrlTest {
             "MemSqliteUrl cannot build an in-memory URL from the database text",
             new MemSqliteUrl(new TextOf("sertao")),
             new IsText("jdbc:sqlite:file:sertao?mode=memory&cache=shared")
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final MemSqliteUrl url = new MemSqliteUrl(new Randomized(14, 'n', 'g', 'c', 'j', 'v'));
+        new Assertion<>(
+            "MemSqliteUrl changed between two reads",
+            url,
+            new IsText(url.asString())
         ).affirm();
     }
 }

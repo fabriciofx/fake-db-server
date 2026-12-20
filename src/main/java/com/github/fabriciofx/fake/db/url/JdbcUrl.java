@@ -8,6 +8,8 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
 import org.cactoos.Text;
 import org.cactoos.iterable.Mapped;
+import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 import org.cactoos.text.TextOf;
 
 /**
@@ -72,9 +74,9 @@ public final class JdbcUrl implements Url {
         final Text separator,
         final Iterable<? extends Param<?>> params
     ) {
-        this.base = base;
-        this.opening = opening;
-        this.separator = separator;
+        this.base = new Synced(new Sticky(base));
+        this.opening = new Synced(new Sticky(opening));
+        this.separator = new Synced(new Sticky(separator));
         this.params = new Mapped<>(param -> param, params);
     }
 

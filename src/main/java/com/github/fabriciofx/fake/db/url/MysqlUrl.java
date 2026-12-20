@@ -14,6 +14,8 @@ import org.cactoos.iterable.IterableOf;
 import org.cactoos.iterable.Joined;
 import org.cactoos.text.Concatenated;
 import org.cactoos.text.FormattedText;
+import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 import org.cactoos.text.TextOf;
 
 /**
@@ -164,6 +166,16 @@ public final class MysqlUrl implements Url {
      * @param params Parameters
      */
     public MysqlUrl(final Text base, final Iterable<? extends MysqlParam<?>> params) {
+        this(new Synced(new Sticky(base)), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param base Base URL, read only once, even by concurrent readers
+     * @param params Parameters
+     */
+    private MysqlUrl(final Synced base, final Iterable<? extends MysqlParam<?>> params) {
         this.url = new JdbcUrl(
             base,
             "?",

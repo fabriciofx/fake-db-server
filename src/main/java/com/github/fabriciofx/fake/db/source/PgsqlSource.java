@@ -15,6 +15,8 @@ import java.util.logging.Logger;
 import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
+import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 import org.cactoos.text.TextOf;
 import org.cactoos.text.UncheckedText;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -210,8 +212,8 @@ public final class PgsqlSource implements Source {
             )
         );
         this.url = url;
-        this.username = username;
-        this.password = password;
+        this.username = new Synced(new Sticky(username));
+        this.password = new Synced(new Sticky(password));
     }
 
     @Override

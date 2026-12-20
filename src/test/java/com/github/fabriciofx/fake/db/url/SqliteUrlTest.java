@@ -9,6 +9,7 @@ import com.github.fabriciofx.fake.db.param.SqliteParam;
 import java.nio.file.Path;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,16 @@ final class SqliteUrlTest {
                     "busy_timeout=271"
                 )
             )
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final SqliteUrl url = new SqliteUrl(new Randomized(12, 'b', 'z', '2', 'p', 'f'));
+        new Assertion<>(
+            "SqliteUrl changed between two reads",
+            url,
+            new IsText(url.asString())
         ).affirm();
     }
 }

@@ -12,6 +12,8 @@ import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
 import org.cactoos.iterable.Joined;
 import org.cactoos.text.Concatenated;
+import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 import org.cactoos.text.TextOf;
 
 /**
@@ -69,6 +71,16 @@ public final class MemH2Url implements Url {
      * @since 0.0.3
      */
     public MemH2Url(final Text database, final Iterable<? extends H2Param<?>> params) {
+        this(new Synced(new Sticky(database)), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name, read only once, even by concurrent readers
+     * @param params Parameters
+     */
+    private MemH2Url(final Synced database, final Iterable<? extends H2Param<?>> params) {
         this(
             new JdbcUrl(
                 new Concatenated(new TextOf("jdbc:h2:mem:"), database),

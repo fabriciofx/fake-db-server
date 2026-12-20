@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.cactoos.Text;
 import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 
 /**
  * H2 server, for unit testing.
@@ -54,7 +55,7 @@ public final class H2Server implements Server<Source> {
      * @param script SqlScript to initialize the database
      */
     public H2Server(final Script<Source> script) {
-        this(new Sticky(new RandomName()), script);
+        this(new RandomName(), script);
     }
 
     /**
@@ -65,7 +66,7 @@ public final class H2Server implements Server<Source> {
      * @since 0.0.3
      */
     public H2Server(final Text database, final Script<Source> script) {
-        this.database = database;
+        this.database = new Synced(new Sticky(database));
         this.script = script;
         this.alive = new AtomicBoolean(false);
     }

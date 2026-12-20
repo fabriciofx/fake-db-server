@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.PgsqlParam;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
@@ -126,6 +127,20 @@ final class PgsqlUrlTest {
                 new PgsqlParam<>("loginTimeout", 47)
             ),
             new IsText("jdbc:postgresql://vm5:6553/cascata?loginTimeout=47")
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final PgsqlUrl url = new PgsqlUrl(
+            new Randomized(7, 't', 'a', '9', 'v', 'k'),
+            2471,
+            new Randomized(8, 'o', 'c', 'x', 'm')
+        );
+        new Assertion<>(
+            "PgsqlUrl changed between two reads",
+            url,
+            new IsText(url.asString())
         ).affirm();
     }
 }

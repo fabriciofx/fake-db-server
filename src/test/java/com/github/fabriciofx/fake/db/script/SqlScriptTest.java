@@ -7,6 +7,8 @@ package com.github.fabriciofx.fake.db.script;
 import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.source.H2Source;
+import com.github.fabriciofx.fake.db.text.Distinct;
+import com.github.fabriciofx.fake.db.text.Drifting;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -18,6 +20,7 @@ import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
 
 /**
@@ -176,6 +179,15 @@ final class SqlScriptTest {
             "SqlScript cannot be applied after rendering an input readable only once",
             new Rows(source, "SELECT nome FROM pitanga"),
             new IsText("maçã")
+        ).affirm();
+    }
+
+    @Test
+    void givesSameCodeToConcurrentReaders() {
+        new Assertion<>(
+            "SqlScript gave different code to concurrent readers",
+            new Distinct(new SqlScript(new Drifting(40L)), 7),
+            new HasValue<>(1)
         ).affirm();
     }
 }

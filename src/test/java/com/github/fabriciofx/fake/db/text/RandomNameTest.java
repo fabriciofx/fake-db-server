@@ -9,6 +9,7 @@ import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNot;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.MatchesRegex;
 
@@ -54,6 +55,25 @@ final class RandomNameTest {
             "RandomName cannot use the given text as name",
             new RandomName(new TextOf("qz8_vbt")),
             new IsText("qz8_vbt")
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameNameOnEveryRead() throws Exception {
+        final RandomName name = new RandomName();
+        new Assertion<>(
+            "RandomName changed its name between two reads",
+            name,
+            new IsText(name.asString())
+        ).affirm();
+    }
+
+    @Test
+    void givesSameNameToConcurrentReaders() {
+        new Assertion<>(
+            "RandomName gave different names to concurrent readers",
+            new Distinct(new RandomName(new Drifting(40L)), 9),
+            new HasValue<>(1)
         ).affirm();
     }
 }

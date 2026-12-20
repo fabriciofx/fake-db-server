@@ -9,6 +9,7 @@ import com.github.fabriciofx.fake.db.param.H2Param;
 import java.nio.file.Path;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
@@ -129,6 +130,16 @@ final class H2UrlTest {
                     "LOCK_TIMEOUT=389"
                 )
             )
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final H2Url url = new H2Url(new Randomized(10, 'r', 'h', '5', 'q', 'y'));
+        new Assertion<>(
+            "H2Url changed between two reads",
+            url,
+            new IsText(url.asString())
         ).affirm();
     }
 }

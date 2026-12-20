@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.cactoos.Text;
 import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 
 /**
  * SQLite server, for unit testing.
@@ -62,7 +63,7 @@ public final class SqliteServer implements Server<Source> {
      * @param script SQL Script to initialize the database
      */
     public SqliteServer(final Script<Source> script) {
-        this(new Sticky(new RandomName()), script);
+        this(new RandomName(), script);
     }
 
     /**
@@ -73,7 +74,7 @@ public final class SqliteServer implements Server<Source> {
      * @since 0.0.3
      */
     public SqliteServer(final Text database, final Script<Source> script) {
-        this.database = database;
+        this.database = new Synced(new Sticky(database));
         this.script = script;
         this.connections = new ConcurrentLinkedQueue<>();
         this.alive = new AtomicBoolean(false);

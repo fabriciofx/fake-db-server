@@ -18,12 +18,14 @@ import org.cactoos.Text;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.Split;
 import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 import org.cactoos.text.TextOf;
 
 /**
  * Read and execute a SQL Script.
  *
- * <p>The input is read only once, on the first use of the script.</p>
+ * <p>The input is read only once, on the first use of the script, even by
+ * concurrent readers.</p>
  *
  * @since 0.0.1
  */
@@ -49,7 +51,7 @@ public final class SqlScript implements Script<Source> {
      * @param sql The SQL code
      */
     public SqlScript(final Text sql) {
-        this.code = new Sticky(sql);
+        this.code = new Synced(new Sticky(sql));
     }
 
     @Override

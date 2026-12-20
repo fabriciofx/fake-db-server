@@ -10,6 +10,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.H2Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.nio.file.Path;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.h2.Driver;
 import org.junit.jupiter.api.Test;
@@ -116,6 +117,18 @@ final class H2SourceTest {
             "H2Source cannot use a database given as text with the given driver",
             new H2Source(new Driver(), new TextOf("brejo")).url(),
             new IsText(new MemH2Url("brejo"))
+        ).affirm();
+    }
+
+    @Test
+    void connectsToDatabaseWhoseNameChangesOnEachRead() {
+        new Assertion<>(
+            "H2Source cannot connect to a database whose name changes on each read",
+            new Rows(
+                new H2Source(new Randomized(17, 'c', 'h', 'v', 'u', 'm')),
+                "SELECT 61 * 3"
+            ),
+            new IsText("183")
         ).affirm();
     }
 }

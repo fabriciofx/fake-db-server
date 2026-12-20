@@ -6,6 +6,8 @@ package com.github.fabriciofx.fake.db.text;
 
 import org.cactoos.Text;
 import org.cactoos.text.Randomized;
+import org.cactoos.text.Sticky;
+import org.cactoos.text.Synced;
 
 /**
  * Random name for tests.
@@ -38,7 +40,7 @@ public final class RandomName implements Text {
      * @param txt Name
      */
     public RandomName(final Text txt) {
-        this.name = txt;
+        this.name = new Synced(new Sticky(txt));
     }
 
     @Override

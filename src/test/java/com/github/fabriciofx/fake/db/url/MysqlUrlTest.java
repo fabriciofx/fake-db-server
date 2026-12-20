@@ -6,12 +6,16 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.MysqlParam;
+import com.github.fabriciofx.fake.db.text.Distinct;
+import com.github.fabriciofx.fake.db.text.Drifting;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
 
 /**
@@ -209,6 +213,27 @@ final class MysqlUrlTest {
                 new ListOf<>(new MysqlParam<>("maxRows", 19))
             ),
             new IsText("jdbc:mysql://vm8:4157/quinta?maxRows=19&useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
+
+    @Test
+    void keepsSameUrlOnEveryRead() throws Exception {
+        final MysqlUrl url = new MysqlUrl(
+            new Randomized(15, 'e', 'i', '3', 'g', 'w')
+        );
+        new Assertion<>(
+            "MysqlUrl changed between two reads",
+            url,
+            new IsText(url.asString())
+        ).affirm();
+    }
+
+    @Test
+    void givesSameUrlToConcurrentReaders() {
+        new Assertion<>(
+            "MysqlUrl gave different URLs to concurrent readers",
+            new Distinct(new MysqlUrl(new Drifting(40L)), 10),
+            new HasValue<>(1)
         ).affirm();
     }
 }
