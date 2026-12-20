@@ -11,6 +11,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -100,6 +101,37 @@ final class ContainerizedMysqlTest {
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
                 "MySQL server cannot read rows inserted through a connection"
+            );
+        }
+    }
+
+    @Test
+    void providesSameDatabaseOnEachResource() throws Exception {
+        try (
+            Server<Source> server = new ContainerizedMysql(
+                new SqlScript(
+                    new Joined(
+                        " ",
+                        "CREATE TABLE seal (code VARCHAR(36), weight INT);",
+                        "INSERT INTO seal VALUES (UUID(), 619), (UUID(), 47)"
+                    )
+                )
+            )
+        ) {
+            server.start();
+            final Source first = server.resource();
+            final Source second = server.resource();
+            final String query = "SELECT code, weight FROM seal ORDER BY weight";
+            Assertions.assertEquals(
+                new ListOf<>(
+                    first.url().asString(),
+                    new Rows(first, query).asString()
+                ),
+                new ListOf<>(
+                    second.url().asString(),
+                    new Rows(second, query).asString()
+                ),
+                "MySQL server provided a different database on the second resource"
             );
         }
     }

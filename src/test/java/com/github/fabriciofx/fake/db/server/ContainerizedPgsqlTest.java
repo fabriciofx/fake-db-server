@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -142,6 +143,37 @@ final class ContainerizedPgsqlTest {
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
                 "PostgreSQL server cannot read rows inserted through a connection"
+            );
+        }
+    }
+
+    @Test
+    void providesSameDatabaseOnEachResource() throws Exception {
+        try (
+            Server<Source> server = new ContainerizedPgsql(
+                new SqlScript(
+                    new Joined(
+                        " ",
+                        "CREATE TABLE heron (code VARCHAR(36), weight INT);",
+                        "INSERT INTO heron VALUES (gen_random_uuid(), 733), (gen_random_uuid(), 58)"
+                    )
+                )
+            )
+        ) {
+            server.start();
+            final Source first = server.resource();
+            final Source second = server.resource();
+            final String query = "SELECT code, weight FROM heron ORDER BY weight";
+            Assertions.assertEquals(
+                new ListOf<>(
+                    first.url().asString(),
+                    new Rows(first, query).asString()
+                ),
+                new ListOf<>(
+                    second.url().asString(),
+                    new Rows(second, query).asString()
+                ),
+                "PostgreSQL server provided a different database on the second resource"
             );
         }
     }

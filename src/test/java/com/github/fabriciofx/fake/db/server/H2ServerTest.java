@@ -11,6 +11,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
@@ -171,6 +172,37 @@ final class H2ServerTest {
                     "SELECT * FROM employee ORDER BY id"
                 ).asString(),
                 "H2 server cannot read rows inserted through a connection"
+            );
+        }
+    }
+
+    @Test
+    void providesSameDatabaseOnEachResource() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new SqlScript(
+                    new Joined(
+                        " ",
+                        "CREATE TABLE otter (code VARCHAR(36), weight INT);",
+                        "INSERT INTO otter VALUES (RANDOM_UUID(), 841), (RANDOM_UUID(), 36)"
+                    )
+                )
+            )
+        ) {
+            server.start();
+            final Source first = server.resource();
+            final Source second = server.resource();
+            final String query = "SELECT code, weight FROM otter ORDER BY weight";
+            Assertions.assertEquals(
+                new ListOf<>(
+                    first.url().asString(),
+                    new Rows(first, query).asString()
+                ),
+                new ListOf<>(
+                    second.url().asString(),
+                    new Rows(second, query).asString()
+                ),
+                "H2 server provided a different database on the second resource"
             );
         }
     }
