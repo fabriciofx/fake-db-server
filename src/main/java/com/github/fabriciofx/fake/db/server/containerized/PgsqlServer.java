@@ -12,7 +12,8 @@ import com.github.fabriciofx.fake.db.source.PgsqlSource;
 import com.github.fabriciofx.fake.db.url.PgsqlUrl;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.cactoos.scalar.Sticky;
+import org.cactoos.Scalar;
+import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -52,11 +53,24 @@ public final class PgsqlServer implements Server<Source> {
      * @param script SQL Script to initialize the database
      */
     public PgsqlServer(final Script<Source> script) {
-        this.scalar = new Unchecked<>(
-            new Sticky<>(
-                () -> new PostgreSQLContainer("postgres:latest")
-            )
+        this(
+            () -> new PostgreSQLContainer("postgres:latest"),
+            script
         );
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param container Container, created on its first use
+     * @param script SQL Script to initialize the database
+     * @since 0.0.4
+     */
+    public PgsqlServer(
+        final Scalar<? extends PostgreSQLContainer> container,
+        final Script<Source> script
+    ) {
+        this.scalar = new Unchecked<>(new Solid<>(container));
         this.script = script;
         this.alive = new AtomicBoolean(false);
     }

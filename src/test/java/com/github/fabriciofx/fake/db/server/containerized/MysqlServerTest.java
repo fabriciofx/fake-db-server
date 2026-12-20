@@ -6,11 +6,14 @@ package com.github.fabriciofx.fake.db.server.containerized;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
+import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.script.SqlScript;
+import com.github.fabriciofx.fake.db.text.Distinct;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.hamcrest.core.IsEqual;
@@ -19,6 +22,8 @@ import org.llorllale.cactoos.matchers.Assertion;
 import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
 import org.llorllale.cactoos.matchers.IsTrue;
+import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * Tests for {@link MysqlServer}.
@@ -192,6 +197,31 @@ final class MysqlServerTest {
             "MySQL server is alive after close",
             server.alive(),
             new IsEqual<>(false)
+        ).affirm();
+    }
+
+    @Test
+    void createsOneContainerForConcurrentClosers() throws Exception {
+        final AtomicInteger containers = new AtomicInteger();
+        final Server<Source> server = new MysqlServer(
+            () -> {
+                Thread.sleep(40L);
+                containers.incrementAndGet();
+                return new MySQLContainer(DockerImageName.parse("mysql:8.4"));
+            },
+            new EmptyScript()
+        );
+        new Distinct(
+            () -> {
+                server.close();
+                return "fechado";
+            },
+            7
+        ).value();
+        new Assertion<>(
+            "MySQL server created more than one container for concurrent closers",
+            containers.get(),
+            new IsEqual<>(1)
         ).affirm();
     }
 }

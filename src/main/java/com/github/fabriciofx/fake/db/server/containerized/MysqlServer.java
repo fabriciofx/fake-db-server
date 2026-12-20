@@ -12,7 +12,8 @@ import com.github.fabriciofx.fake.db.source.MysqlSource;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.cactoos.scalar.Sticky;
+import org.cactoos.Scalar;
+import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
 import org.testcontainers.mysql.MySQLContainer;
@@ -53,15 +54,28 @@ public final class MysqlServer implements Server<Source> {
      * @param script SQL Script to initialize the database
      */
     public MysqlServer(final Script<Source> script) {
-        this.scalar = new Unchecked<>(
-            new Sticky<>(
-                () -> new MySQLContainer(
-                    DockerImageName
-                        .parse("mysql/mysql-server:latest")
-                        .asCompatibleSubstituteFor("mysql")
-                )
-            )
+        this(
+            () -> new MySQLContainer(
+                DockerImageName
+                    .parse("mysql/mysql-server:latest")
+                    .asCompatibleSubstituteFor("mysql")
+            ),
+            script
         );
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param container Container, created on its first use
+     * @param script SQL Script to initialize the database
+     * @since 0.0.4
+     */
+    public MysqlServer(
+        final Scalar<? extends MySQLContainer> container,
+        final Script<Source> script
+    ) {
+        this.scalar = new Unchecked<>(new Solid<>(container));
         this.script = script;
         this.alive = new AtomicBoolean(false);
     }
