@@ -79,7 +79,7 @@ final class H2SourceTest {
         final Path file = dir.resolve("represa");
         new SqlScript(
             new TextOf("CREATE TABLE peixe AS SELECT 'dourado' AS nome")
-        ).run(new H2Source(new H2Url(file)));
+        ).apply(new H2Source(new H2Url(file)));
         Assertions.assertEquals(
             "dourado",
             new Rows(

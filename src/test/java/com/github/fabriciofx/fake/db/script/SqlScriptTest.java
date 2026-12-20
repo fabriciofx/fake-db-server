@@ -38,7 +38,7 @@ final class SqlScriptTest {
                 "INSERT INTO pet VALUES (9, 'Xuxa');",
                 "INSERT INTO pet VALUES (3, 'Bidu');"
             )
-        ).run(source);
+        ).apply(source);
         Assertions.assertEquals(
             "3:Bidu|9:Xuxa",
             new Rows(source, "SELECT id, name FROM pet ORDER BY id").asString(),
@@ -59,7 +59,7 @@ final class SqlScriptTest {
                 "INSERT INTO car",
                 "  VALUES ('KZP4J17', 1987);"
             )
-        ).run(source);
+        ).apply(source);
         Assertions.assertEquals(
             "KZP4J17:1987",
             new Rows(source, "SELECT plate, made FROM car").asString(),
@@ -78,7 +78,7 @@ final class SqlScriptTest {
                 "  -- DROP TABLE tree;",
                 "INSERT INTO tree VALUES ('ipe');"
             )
-        ).run(source);
+        ).apply(source);
         Assertions.assertEquals(
             "ipe",
             new Rows(source, "SELECT kind FROM tree").asString(),
@@ -97,7 +97,7 @@ final class SqlScriptTest {
                 "\t// DROP TABLE river;",
                 "INSERT INTO river VALUES ('Capibaribe');"
             )
-        ).run(source);
+        ).apply(source);
         Assertions.assertEquals(
             "Capibaribe",
             new Rows(source, "SELECT name FROM river").asString(),
@@ -118,11 +118,11 @@ final class SqlScriptTest {
                 "INSERT INTO fruit VALUES ('caju');",
                 ""
             )
-        ).run(source);
+        ).apply(source);
         Assertions.assertEquals(
             "caju",
             new Rows(source, "SELECT name FROM fruit").asString(),
-            "SqlScript cannot run a script with blank lines"
+            "SqlScript cannot apply a script with blank lines"
         );
     }
 
@@ -139,7 +139,7 @@ final class SqlScriptTest {
             StandardCharsets.UTF_8
         );
         final Source source = new H2Source("ybsiw");
-        new SqlScript(new InputOf(file)).run(source);
+        new SqlScript(new InputOf(file)).apply(source);
         Assertions.assertEquals(
             "Olinda",
             new Rows(source, "SELECT name FROM city").asString(),
@@ -159,7 +159,7 @@ final class SqlScriptTest {
     }
 
     @Test
-    void runsAfterRenderingInputReadableOnce() throws Exception {
+    void appliesAfterRenderingInputReadableOnce() throws Exception {
         final Source source = new H2Source("wxupe");
         final Script<Source> script = new SqlScript(
             new InputOf(
@@ -170,11 +170,11 @@ final class SqlScriptTest {
             )
         );
         script.asString();
-        script.run(source);
+        script.apply(source);
         Assertions.assertEquals(
             "maçã",
             new Rows(source, "SELECT nome FROM pitanga").asString(),
-            "SqlScript cannot run after rendering an input readable only once"
+            "SqlScript cannot be applied after rendering an input readable only once"
         );
     }
 }

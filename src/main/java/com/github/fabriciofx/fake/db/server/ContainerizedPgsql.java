@@ -57,7 +57,7 @@ public final class ContainerizedPgsql implements Server<Source> {
     @Override
     public void start() throws Exception {
         this.scalar.value().start();
-        this.script.run(this.resource());
+        this.script.apply(this.resource());
     }
 
     @Override

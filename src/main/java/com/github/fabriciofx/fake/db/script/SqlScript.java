@@ -58,7 +58,7 @@ public final class SqlScript implements Script<Source> {
     }
 
     @Override
-    public void run(final Source source) throws Exception {
+    public void apply(final Source source) throws Exception {
         final StringJoiner joiner = new StringJoiner(" ");
         try (
             Reader reader = new InputStreamReader(

@@ -20,10 +20,10 @@ final class EmptyScriptTest {
     @Test
     void doesNotConnectToDataSource() {
         Assertions.assertDoesNotThrow(
-            () -> new EmptyScript().run(
+            () -> new EmptyScript().apply(
                 new PgsqlSource("qx7-nohost.invalid", 7, "kd_wp", "zr", "u3")
             ),
-            "EmptyScript cannot run without connecting to the data source"
+            "EmptyScript cannot be applied without connecting to the data source"
         );
     }
 

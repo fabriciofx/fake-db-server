@@ -27,7 +27,7 @@ public final class EmptyScript implements Script<Source> {
     }
 
     @Override
-    public void run(final Source source) throws Exception {
+    public void apply(final Source source) throws Exception {
         // Intended empty.
     }
 }

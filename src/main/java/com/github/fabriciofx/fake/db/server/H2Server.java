@@ -54,7 +54,7 @@ public final class H2Server implements Server<Source> {
 
     @Override
     public void start() throws Exception {
-        this.script.run(this.resource());
+        this.script.apply(this.resource());
     }
 
     @Override

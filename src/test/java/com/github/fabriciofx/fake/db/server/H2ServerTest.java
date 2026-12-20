@@ -43,7 +43,7 @@ final class H2ServerTest {
     }
 
     @Test
-    void runsScriptOnStart() throws Exception {
+    void appliesScriptOnStart() throws Exception {
         try (
             Server<Source> server = new H2Server(
                 new SqlScript(
@@ -62,7 +62,7 @@ final class H2ServerTest {
                     server.resource(),
                     "SELECT id, name FROM fish ORDER BY id"
                 ).asString(),
-                "H2 server cannot run the script on start"
+                "H2 server cannot apply the script on start"
             );
         }
     }

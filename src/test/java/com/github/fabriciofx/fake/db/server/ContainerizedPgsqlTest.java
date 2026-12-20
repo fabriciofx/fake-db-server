@@ -45,7 +45,7 @@ final class ContainerizedPgsqlTest {
     }
 
     @Test
-    void runsScriptOnStart() throws Exception {
+    void appliesScriptOnStart() throws Exception {
         try (
             Server<Source> server = new ContainerizedPgsql(
                 new SqlScript(
@@ -64,7 +64,7 @@ final class ContainerizedPgsqlTest {
                     server.resource(),
                     "SELECT id, name FROM bird ORDER BY id"
                 ).asString(),
-                "PostgreSQL server cannot run the script on start"
+                "PostgreSQL server cannot apply the script on start"
             );
         }
     }
