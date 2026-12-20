@@ -14,7 +14,6 @@ import java.io.IOException;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
-import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -28,7 +27,7 @@ public final class ContainerizedMysql implements Server<Source> {
     /**
      * The container.
      */
-    private final Unchecked<JdbcDatabaseContainer<?>> container;
+    private final Unchecked<MySQLContainer> scalar;
 
     /**
      * SQL Script to initialize the database.
@@ -48,7 +47,7 @@ public final class ContainerizedMysql implements Server<Source> {
      * @param script SQL Script to initialize the database
      */
     public ContainerizedMysql(final Script<Source> script) {
-        this.container = new Unchecked<>(
+        this.scalar = new Unchecked<>(
             new Sticky<>(
                 () -> new MySQLContainer(
                     DockerImageName
@@ -62,28 +61,28 @@ public final class ContainerizedMysql implements Server<Source> {
 
     @Override
     public void start() throws Exception {
-        this.container.value().start();
+        this.scalar.value().start();
         this.script.run(this.resource());
     }
 
     @Override
     public void stop() throws Exception {
-        this.container.value().stop();
+        this.scalar.value().stop();
     }
 
     @Override
     public Source resource() throws Exception {
         return new MysqlSource(
             new MysqlUrl(
-                new TextOf(this.container.value().getJdbcUrl())
+                new TextOf(this.scalar.value().getJdbcUrl())
             ),
-            this.container.value().getUsername(),
-            this.container.value().getPassword()
+            this.scalar.value().getUsername(),
+            this.scalar.value().getPassword()
         );
     }
 
     @Override
     public void close() throws IOException {
-        this.container.value().stop();
+        this.scalar.value().close();
     }
 }

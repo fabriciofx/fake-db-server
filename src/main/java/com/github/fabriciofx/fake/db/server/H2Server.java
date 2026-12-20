@@ -28,7 +28,7 @@ public final class H2Server implements Server<Source> {
     /**
      * The Database source.
      */
-    private final Scalar<Source> source;
+    private final Scalar<Source> scalar;
 
     /**
      * SQL Script to initialize the database.
@@ -48,7 +48,7 @@ public final class H2Server implements Server<Source> {
      * @param script SqlScript to initialize the database
      */
     public H2Server(final Script<Source> script) {
-        this.source = new Sticky<>(
+        this.scalar = new Sticky<>(
             () -> new H2Source(new RandomName().asString())
         );
         this.script = script;
@@ -74,7 +74,7 @@ public final class H2Server implements Server<Source> {
 
     @Override
     public Source resource() throws Exception {
-        return this.source.value();
+        return this.scalar.value();
     }
 
     @Override
