@@ -105,4 +105,13 @@ final class PgsqlUrlTest {
             )
         ).affirm();
     }
+
+    @Test
+    void buildsUrlFromHostPortAndDatabaseText() {
+        new Assertion<>(
+            "PgsqlUrl cannot build a URL from host, port and database text",
+            new PgsqlUrl("vm9", 7219, new TextOf("planalto")),
+            new IsText("jdbc:postgresql://vm9:7219/planalto")
+        ).affirm();
+    }
 }

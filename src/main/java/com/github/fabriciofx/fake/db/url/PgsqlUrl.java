@@ -9,7 +9,9 @@ import com.github.fabriciofx.fake.db.Url;
 import com.github.fabriciofx.fake.db.param.PgsqlParam;
 import org.cactoos.Text;
 import org.cactoos.iterable.IterableOf;
+import org.cactoos.text.Concatenated;
 import org.cactoos.text.FormattedText;
+import org.cactoos.text.TextOf;
 
 /**
  * PostgreSQL JDBC URL.
@@ -55,11 +57,45 @@ public final class PgsqlUrl implements Url {
         final String database,
         final Iterable<? extends PgsqlParam<?>> params
     ) {
+        this(hostname, port, new TextOf(database), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public PgsqlUrl(
+        final String hostname,
+        final int port,
+        final Text database,
+        final PgsqlParam<?>... params
+    ) {
+        this(hostname, port, database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public PgsqlUrl(
+        final String hostname,
+        final int port,
+        final Text database,
+        final Iterable<? extends PgsqlParam<?>> params
+    ) {
         this(
-            new FormattedText(
-                "jdbc:postgresql://%s:%d/%s",
-                hostname,
-                port,
+            new Concatenated(
+                new FormattedText("jdbc:postgresql://%s:%d/", hostname, port),
                 database
             ),
             params

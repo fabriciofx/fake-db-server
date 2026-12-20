@@ -7,6 +7,7 @@ package com.github.fabriciofx.fake.db.server;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
+import com.github.fabriciofx.fake.db.source.SqliteSource;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -298,6 +299,28 @@ final class SqliteServerTest {
                 "SQLite server cannot start again after stop",
                 new Rows(server.resource(), "SELECT flor FROM ipê"),
                 new IsText("roxo")
+            ).affirm();
+        }
+    }
+
+    @Test
+    void appliesScriptOnGivenDatabase() throws Exception {
+        try (
+            Server<Source> server = new SqliteServer(
+                new TextOf("pomar"),
+                new SqlScript(
+                    new TextOf("CREATE TABLE flor AS SELECT 'ipê' AS nome")
+                )
+            )
+        ) {
+            server.start();
+            new Assertion<>(
+                "Sqlite server cannot apply the script on the given database",
+                new Rows(
+                    new SqliteSource(new TextOf("pomar")),
+                    "SELECT nome FROM flor"
+                ),
+                new IsText("ipê")
             ).affirm();
         }
     }

@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.SqliteParam;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
@@ -80,6 +81,15 @@ final class MemSqliteUrlTest {
                     "busy_timeout=149"
                 )
             )
+        ).affirm();
+    }
+
+    @Test
+    void buildsInMemoryUrlFromDatabaseText() {
+        new Assertion<>(
+            "MemSqliteUrl cannot build an in-memory URL from the database text",
+            new MemSqliteUrl(new TextOf("sertao")),
+            new IsText("jdbc:sqlite:file:sertao?mode=memory&cache=shared")
         ).affirm();
     }
 }

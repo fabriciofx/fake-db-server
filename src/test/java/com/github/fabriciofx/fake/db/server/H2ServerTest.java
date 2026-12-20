@@ -7,6 +7,7 @@ package com.github.fabriciofx.fake.db.server;
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
+import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -300,6 +301,28 @@ final class H2ServerTest {
                     return alive;
                 },
                 new HasValue<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void appliesScriptOnGivenDatabase() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new TextOf("quintal"),
+                new SqlScript(
+                    new TextOf("CREATE TABLE fruta AS SELECT 'pitanga' AS nome")
+                )
+            )
+        ) {
+            server.start();
+            new Assertion<>(
+                "H2 server cannot apply the script on the given database",
+                new Rows(
+                    new H2Source(new TextOf("quintal")),
+                    "SELECT nome FROM fruta"
+                ),
+                new IsText("pitanga")
             ).affirm();
         }
     }

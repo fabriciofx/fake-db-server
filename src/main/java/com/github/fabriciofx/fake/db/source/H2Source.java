@@ -15,6 +15,7 @@ import java.sql.Driver;
 import java.sql.SQLException;
 import java.util.Properties;
 import java.util.logging.Logger;
+import org.cactoos.Text;
 import org.cactoos.text.UncheckedText;
 
 /**
@@ -46,6 +47,16 @@ public final class H2Source implements Source {
     /**
      * Public ctor.
      *
+     * @param database Database name
+     * @since 0.0.3
+     */
+    public H2Source(final Text database) {
+        this(new MemH2Url(database));
+    }
+
+    /**
+     * Public ctor.
+     *
      * @param url JDBC URL
      */
     public H2Source(final H2Url url) {
@@ -68,6 +79,17 @@ public final class H2Source implements Source {
      * @param database Database name
      */
     public H2Source(final Driver driver, final String database) {
+        this(driver, new MemH2Url(database));
+    }
+
+    /**
+     * Public ctor.
+     *
+     * @param driver H2 Driver
+     * @param database Database name
+     * @since 0.0.3
+     */
+    public H2Source(final Driver driver, final Text database) {
         this(driver, new MemH2Url(database));
     }
 

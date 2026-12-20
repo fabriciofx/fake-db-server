@@ -7,10 +7,12 @@ package com.github.fabriciofx.fake.db.url;
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
 import com.github.fabriciofx.fake.db.param.H2Param;
+import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
 import org.cactoos.iterable.Joined;
-import org.cactoos.text.FormattedText;
+import org.cactoos.text.Concatenated;
+import org.cactoos.text.TextOf;
 
 /**
  * H2 JDBC URL of an in-memory database.
@@ -45,9 +47,31 @@ public final class MemH2Url implements Url {
      * @param params Parameters
      */
     public MemH2Url(final String database, final Iterable<? extends H2Param<?>> params) {
+        this(new TextOf(database), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MemH2Url(final Text database, final H2Param<?>... params) {
+        this(database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MemH2Url(final Text database, final Iterable<? extends H2Param<?>> params) {
         this(
             new JdbcUrl(
-                new FormattedText("jdbc:h2:mem:%s", database),
+                new Concatenated(new TextOf("jdbc:h2:mem:"), database),
                 ";",
                 ";",
                 new Joined<Param<?>>(
@@ -60,9 +84,10 @@ public final class MemH2Url implements Url {
                             new H2Param<>("DB_CLOSE_DELAY", -1),
                             new H2Param<>(
                                 "INIT",
-                                String.format(
-                                    "CREATE SCHEMA IF NOT EXISTS %s;SET SCHEMA %s",
+                                new Concatenated(
+                                    new TextOf("CREATE SCHEMA IF NOT EXISTS "),
                                     database,
+                                    new TextOf(";SET SCHEMA "),
                                     database
                                 )
                             )

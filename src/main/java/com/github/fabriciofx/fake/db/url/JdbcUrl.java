@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
 import org.cactoos.Text;
 import org.cactoos.iterable.Mapped;
+import org.cactoos.text.TextOf;
 
 /**
  * JDBC URL.
@@ -27,12 +28,12 @@ public final class JdbcUrl implements Url {
     /**
      * Opening of the parameters.
      */
-    private final String opening;
+    private final Text opening;
 
     /**
      * Separator of the parameters.
      */
-    private final String separator;
+    private final Text separator;
 
     /**
      * Parameters.
@@ -53,6 +54,24 @@ public final class JdbcUrl implements Url {
         final String separator,
         final Iterable<? extends Param<?>> params
     ) {
+        this(base, new TextOf(opening), new TextOf(separator), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param base Base URL
+     * @param opening Opening of the parameters
+     * @param separator Separator of the parameters
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public JdbcUrl(
+        final Text base,
+        final Text opening,
+        final Text separator,
+        final Iterable<? extends Param<?>> params
+    ) {
         this.base = base;
         this.opening = opening;
         this.separator = separator;
@@ -68,10 +87,10 @@ public final class JdbcUrl implements Url {
     public String asString() throws Exception {
         final StringBuilder builder = new StringBuilder(this.base.asString());
         for (final Param<?> param : this.params) {
-            if (builder.indexOf(this.opening) < 0) {
-                builder.append(this.opening);
+            if (builder.indexOf(this.opening.asString()) < 0) {
+                builder.append(this.opening.asString());
             } else {
-                builder.append(this.separator);
+                builder.append(this.separator.asString());
             }
             builder.append(param.asString());
         }

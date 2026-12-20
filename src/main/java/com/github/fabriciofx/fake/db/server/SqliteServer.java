@@ -62,7 +62,18 @@ public final class SqliteServer implements Server<Source> {
      * @param script SQL Script to initialize the database
      */
     public SqliteServer(final Script<Source> script) {
-        this.database = new Sticky(new RandomName());
+        this(new Sticky(new RandomName()), script);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param script SQL Script to initialize the database
+     * @since 0.0.3
+     */
+    public SqliteServer(final Text database, final Script<Source> script) {
+        this.database = database;
         this.script = script;
         this.connections = new ConcurrentLinkedQueue<>();
         this.alive = new AtomicBoolean(false);
@@ -85,7 +96,7 @@ public final class SqliteServer implements Server<Source> {
 
     @Override
     public Source resource() throws Exception {
-        return new SqliteSource(this.database.asString());
+        return new SqliteSource(this.database);
     }
 
     @Override

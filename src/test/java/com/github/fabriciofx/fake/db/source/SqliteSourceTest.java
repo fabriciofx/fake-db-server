@@ -97,4 +97,13 @@ final class SqliteSourceTest {
             new Throws<>(SQLException.class)
         ).affirm();
     }
+
+    @Test
+    void usesDatabaseGivenAsText() {
+        new Assertion<>(
+            "SqliteSource cannot use a database given as text",
+            new SqliteSource(new TextOf("agreste")).url(),
+            new IsText(new MemSqliteUrl("agreste"))
+        ).affirm();
+    }
 }

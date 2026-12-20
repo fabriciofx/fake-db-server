@@ -148,4 +148,89 @@ final class MysqlSourceTest {
             new IsText("jdbc:mysql://localhost:3306/xp_library?useSSL=false&serverTimezone=UTC")
         ).affirm();
     }
+
+    @Test
+    void usesDatabaseGivenAsText() {
+        new Assertion<>(
+            "MysqlSource cannot use a database given as text",
+            new MysqlSource(new TextOf("jq_harbor"), "nara", "w8Lp").url(),
+            new IsText("jdbc:mysql://localhost:3306/jq_harbor?useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
+
+    @Test
+    void buildsUrlFromHostPortAndDatabaseText() {
+        new Assertion<>(
+            "MysqlSource cannot build a URL from host, port and database text",
+            new MysqlSource("vm5", 4417, new TextOf("ox_depot"), "rui", "t2Hc").url(),
+            new IsText("jdbc:mysql://vm5:4417/ox_depot?useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
+
+    @Test
+    void connectsWithCredentialsGivenAsText() {
+        try (
+            MySQLContainer container = new MySQLContainer(
+                DockerImageName
+                    .parse("mysql/mysql-server:latest")
+                    .asCompatibleSubstituteFor("mysql")
+            ).withDatabaseName("tf_market")
+        ) {
+            container.start();
+            new Assertion<>(
+                "MysqlSource cannot connect with credentials given as text",
+                new Rows(
+                    new MysqlSource(
+                        new MysqlUrl(new TextOf(container.getJdbcUrl())),
+                        new TextOf(container.getUsername()),
+                        new TextOf(container.getPassword())
+                    ),
+                    "SELECT DATABASE()"
+                ),
+                new IsText("tf_market")
+            ).affirm();
+        }
+    }
+
+    @Test
+    void usesLocalhostAndStandardPortForArgumentsGivenAsText() {
+        new Assertion<>(
+            "MysqlSource cannot use localhost and the standard port for arguments given as text",
+            new MysqlSource(
+                new TextOf("pk_orchard"),
+                new TextOf("davi"),
+                new TextOf("h5Gm")
+            ).url(),
+            new IsText("jdbc:mysql://localhost:3306/pk_orchard?useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
+
+    @Test
+    void usesStandardPortForHostGivenAsText() {
+        new Assertion<>(
+            "MysqlSource cannot use the standard port for a host given as text",
+            new MysqlSource(
+                new TextOf("vm4"),
+                new TextOf("lw_bakery"),
+                new TextOf("ines"),
+                new TextOf("r7Qc")
+            ).url(),
+            new IsText("jdbc:mysql://vm4:3306/lw_bakery?useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
+
+    @Test
+    void buildsUrlFromHostAndPortGivenWithText() {
+        new Assertion<>(
+            "MysqlSource cannot build a URL from a host given as text and a port",
+            new MysqlSource(
+                new TextOf("vm2"),
+                5179,
+                new TextOf("ce_forge"),
+                new TextOf("theo"),
+                new TextOf("m1Vz")
+            ).url(),
+            new IsText("jdbc:mysql://vm2:5179/ce_forge?useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
 }

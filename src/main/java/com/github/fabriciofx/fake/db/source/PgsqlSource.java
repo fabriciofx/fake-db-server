@@ -12,8 +12,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
+import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
+import org.cactoos.text.Concatenated;
+import org.cactoos.text.FormattedText;
+import org.cactoos.text.TextOf;
+import org.cactoos.text.UncheckedText;
 import org.postgresql.ds.PGSimpleDataSource;
 
 /**
@@ -37,12 +42,12 @@ public final class PgsqlSource implements Source {
     /**
      * The username.
      */
-    private final String username;
+    private final Text username;
 
     /**
      * The user password.
      */
-    private final String password;
+    private final Text password;
 
     /**
      * Ctor.
@@ -62,6 +67,38 @@ public final class PgsqlSource implements Source {
     /**
      * Ctor.
      *
+     * @param database Database name
+     * @param username Default username
+     * @param password Default password
+     * @since 0.0.3
+     */
+    public PgsqlSource(
+        final Text database,
+        final Text username,
+        final Text password
+    ) {
+        this(new TextOf("localhost"), database, username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param username Default username
+     * @param password Default password
+     * @since 0.0.3
+     */
+    public PgsqlSource(
+        final Text database,
+        final String username,
+        final String password
+    ) {
+        this(new PgsqlUrl("localhost", 5432, database), username, password);
+    }
+
+    /**
+     * Ctor.
+     *
      * @param hostname Server hostname or IPv4 Address
      * @param database Database name
      * @param username Default username
@@ -72,6 +109,24 @@ public final class PgsqlSource implements Source {
         final String database,
         final String username,
         final String password
+    ) {
+        this(hostname, 5432, database, username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param database Database name
+     * @param username Default username
+     * @param password Default password
+     * @since 0.0.3
+     */
+    public PgsqlSource(
+        final Text hostname,
+        final Text database,
+        final Text username,
+        final Text password
     ) {
         this(hostname, 5432, database, username, password);
     }
@@ -102,6 +157,37 @@ public final class PgsqlSource implements Source {
     /**
      * Ctor.
      *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param username Default username
+     * @param password Default password
+     * @since 0.0.3
+     */
+    public PgsqlSource(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final Text username,
+        final Text password
+    ) {
+        this(
+            new PgsqlUrl(
+                new Concatenated(
+                    new TextOf("jdbc:postgresql://"),
+                    hostname,
+                    new FormattedText(":%d/", port),
+                    database
+                )
+            ),
+            username,
+            password
+        );
+    }
+
+    /**
+     * Ctor.
+     *
      * @param url JDBC url
      * @param username Default username
      * @param password Default password
@@ -110,6 +196,22 @@ public final class PgsqlSource implements Source {
         final PgsqlUrl url,
         final String username,
         final String password
+    ) {
+        this(url, new TextOf(username), new TextOf(password));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param url JDBC url
+     * @param username Default username
+     * @param password Default password
+     * @since 0.0.3
+     */
+    public PgsqlSource(
+        final PgsqlUrl url,
+        final Text username,
+        final Text password
     ) {
         this.scalar = new Unchecked<>(
             new Solid<>(
@@ -132,7 +234,10 @@ public final class PgsqlSource implements Source {
 
     @Override
     public Connection getConnection() throws SQLException {
-        return this.scalar.value().getConnection(this.username, this.password);
+        return this.scalar.value().getConnection(
+            new UncheckedText(this.username).asString(),
+            new UncheckedText(this.password).asString()
+        );
     }
 
     @Override

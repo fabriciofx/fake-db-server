@@ -13,9 +13,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
+import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
+import org.cactoos.text.Concatenated;
 import org.cactoos.text.FormattedText;
+import org.cactoos.text.TextOf;
+import org.cactoos.text.UncheckedText;
 
 /**
  * MySQL datasource, for unit testing.
@@ -38,12 +42,12 @@ public final class MysqlSource implements Source {
     /**
      * The username.
      */
-    private final String username;
+    private final Text username;
 
     /**
      * The user password.
      */
-    private final String password;
+    private final Text password;
 
     /**
      * Ctor.
@@ -58,6 +62,38 @@ public final class MysqlSource implements Source {
         final String password
     ) {
         this("localhost", database, username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final Text database,
+        final Text username,
+        final Text password
+    ) {
+        this(new TextOf("localhost"), database, username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Database name
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final Text database,
+        final String username,
+        final String password
+    ) {
+        this("localhost", 3306, database, username, password);
     }
 
     /**
@@ -81,6 +117,24 @@ public final class MysqlSource implements Source {
      * Ctor.
      *
      * @param hostname Server hostname or IPv4 Address
+     * @param database Database name
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final Text hostname,
+        final Text database,
+        final Text username,
+        final Text password
+    ) {
+        this(hostname, 3306, database, username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
      * @param port Server port
      * @param database Database name
      * @param username The username
@@ -93,12 +147,58 @@ public final class MysqlSource implements Source {
         final String username,
         final String password
     ) {
+        this(hostname, port, new TextOf(database), username, password);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final String hostname,
+        final int port,
+        final Text database,
+        final String username,
+        final String password
+    ) {
+        this(
+            new TextOf(hostname),
+            port,
+            database,
+            new TextOf(username),
+            new TextOf(password)
+        );
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final Text hostname,
+        final int port,
+        final Text database,
+        final Text username,
+        final Text password
+    ) {
         this(
             new MysqlUrl(
-                new FormattedText(
-                    "jdbc:mysql://%s:%d/%s",
+                new Concatenated(
+                    new TextOf("jdbc:mysql://"),
                     hostname,
-                    port,
+                    new FormattedText(":%d/", port),
                     database
                 )
             ),
@@ -118,6 +218,22 @@ public final class MysqlSource implements Source {
         final MysqlUrl url,
         final String username,
         final String password
+    ) {
+        this(url, new TextOf(username), new TextOf(password));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param url JDBC url
+     * @param username The username
+     * @param password The user password
+     * @since 0.0.3
+     */
+    public MysqlSource(
+        final MysqlUrl url,
+        final Text username,
+        final Text password
     ) {
         this.scalar = new Unchecked<>(
             new Solid<>(
@@ -140,7 +256,10 @@ public final class MysqlSource implements Source {
 
     @Override
     public Connection getConnection() throws SQLException {
-        return this.scalar.value().getConnection(this.username, this.password);
+        return this.scalar.value().getConnection(
+            new UncheckedText(this.username).asString(),
+            new UncheckedText(this.password).asString()
+        );
     }
 
     @Override

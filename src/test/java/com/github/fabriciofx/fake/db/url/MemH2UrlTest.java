@@ -9,6 +9,7 @@ import com.github.fabriciofx.fake.db.param.H2Param;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
+import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
@@ -124,6 +125,23 @@ final class MemH2UrlTest {
                 new ListOf<>(
                     "DB_CLOSE_DELAY=-1",
                     "INIT=SET @k=71"
+                )
+            )
+        ).affirm();
+    }
+
+    @Test
+    void buildsInMemoryUrlFromDatabaseText() {
+        new Assertion<>(
+            "MemH2Url cannot build an in-memory URL from the database text",
+            new MemH2Url(new TextOf("varzea")),
+            new IsText(
+                new Joined(
+                    ";",
+                    "jdbc:h2:mem:varzea",
+                    "DB_CLOSE_DELAY=-1",
+                    "INIT=CREATE SCHEMA IF NOT EXISTS varzea\\",
+                    "SET SCHEMA varzea"
                 )
             )
         ).affirm();

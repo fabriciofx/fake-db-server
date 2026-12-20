@@ -11,6 +11,7 @@ import com.github.fabriciofx.fake.db.url.H2Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.nio.file.Path;
 import org.cactoos.text.TextOf;
+import org.h2.Driver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.llorllale.cactoos.matchers.Assertion;
@@ -97,6 +98,24 @@ final class H2SourceTest {
             "H2Source cannot use an in-memory database by default",
             new H2Source("chapada").url(),
             new IsText(new MemH2Url("chapada"))
+        ).affirm();
+    }
+
+    @Test
+    void usesDatabaseGivenAsText() {
+        new Assertion<>(
+            "H2Source cannot use a database given as text",
+            new H2Source(new TextOf("caatinga")).url(),
+            new IsText(new MemH2Url("caatinga"))
+        ).affirm();
+    }
+
+    @Test
+    void usesDatabaseGivenAsTextWithGivenDriver() {
+        new Assertion<>(
+            "H2Source cannot use a database given as text with the given driver",
+            new H2Source(new Driver(), new TextOf("brejo")).url(),
+            new IsText(new MemH2Url("brejo"))
         ).affirm();
     }
 }

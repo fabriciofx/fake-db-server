@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
+import org.cactoos.Text;
 import org.cactoos.scalar.Solid;
 import org.cactoos.scalar.Unchecked;
 import org.sqlite.SQLiteDataSource;
@@ -40,6 +41,16 @@ public final class SqliteSource implements Source {
      * @param database Name of the in-memory database
      */
     public SqliteSource(final String database) {
+        this(new MemSqliteUrl(database));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param database Name of the in-memory database
+     * @since 0.0.3
+     */
+    public SqliteSource(final Text database) {
         this(new MemSqliteUrl(database));
     }
 
