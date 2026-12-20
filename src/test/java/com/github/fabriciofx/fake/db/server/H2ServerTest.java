@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>There is no thread-safety guarantee.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
 final class H2ServerTest {

@@ -16,7 +16,7 @@ import org.postgresql.PGProperty;
  * <p>The name must be known by the PostgreSQL driver, and the value must be
  * one of the choices when the driver restricts them.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class PgsqlParam implements Param {
 

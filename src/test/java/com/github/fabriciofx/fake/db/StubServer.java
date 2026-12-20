@@ -11,7 +11,7 @@ package com.github.fabriciofx.fake.db;
  *
  * <p>There is no thread-safety guarantee.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 final class StubServer implements Server<String> {
 

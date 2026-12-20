@@ -13,7 +13,7 @@ import org.h2.engine.ConnectionInfo;
  *
  * <p>The name must be a setting known by the H2 driver.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class H2Param implements Param {
 

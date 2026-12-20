@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>There is no thread-safety guarantee.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 final class MemH2UrlTest {
 

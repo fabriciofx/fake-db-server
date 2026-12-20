@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>The name and the value must be accepted by the MySQL driver.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class MysqlParam implements Param {
 

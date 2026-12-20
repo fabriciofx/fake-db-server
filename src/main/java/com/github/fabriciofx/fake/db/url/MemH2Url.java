@@ -19,7 +19,7 @@ import org.cactoos.text.FormattedText;
  * name. Each of these defaults gives way to a parameter with the same
  * name.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class MemH2Url implements Url {
 

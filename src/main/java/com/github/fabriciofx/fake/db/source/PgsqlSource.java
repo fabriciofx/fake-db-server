@@ -19,7 +19,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 /**
  * PostgreSQL data source, for unit testing.
  *
- * @since 0.2
+ * @since 0.0.1
  * @checkstyle ParameterNumberCheck (500 lines)
  */
 public final class PgsqlSource implements Source {

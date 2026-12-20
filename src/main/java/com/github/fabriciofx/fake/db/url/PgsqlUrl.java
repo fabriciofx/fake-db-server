@@ -13,7 +13,7 @@ import org.cactoos.text.FormattedText;
 /**
  * PostgreSQL JDBC URL.
  *
- * @since 0.0.3
+ * @since 0.0.1
  * @checkstyle ParameterNumberCheck (500 lines)
  */
 public final class PgsqlUrl implements Url {

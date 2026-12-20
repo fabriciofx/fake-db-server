@@ -14,7 +14,7 @@ import org.cactoos.Text;
  * <p>The opening goes before the first parameter of the URL and the separator
  * goes before each of the others.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class JdbcUrl implements Url {
 

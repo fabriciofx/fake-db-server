@@ -18,7 +18,7 @@ import org.cactoos.iterable.Joined;
  *
  * <p>The defaults are left out when the URL already has any of them.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class MysqlUrl implements Url {
 

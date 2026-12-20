@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Timeout;
  *
  * <p>There is no thread-safety guarantee.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  * @checkstyle NestedTryDepthCheck (500 lines)
  */
 @Timeout(value = 5L, unit = TimeUnit.MINUTES)

@@ -12,7 +12,7 @@ import org.cactoos.Text;
  * <p>Represents a parameter of a connection URL. As text, it is the name and
  * the value ready to be placed in the URL.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public interface Param extends Text {
 

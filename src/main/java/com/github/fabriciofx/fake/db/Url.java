@@ -11,7 +11,7 @@ import org.cactoos.Text;
  *
  * <p>Represents the address of a database.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public interface Url extends Text {
 

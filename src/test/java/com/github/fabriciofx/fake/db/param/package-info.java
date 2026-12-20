@@ -6,6 +6,6 @@
 /**
  * Tests for parameters of connection URLs.
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 package com.github.fabriciofx.fake.db.param;

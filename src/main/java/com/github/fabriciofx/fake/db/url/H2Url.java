@@ -17,7 +17,7 @@ import org.cactoos.text.FormattedText;
  * <p>When built from a path, it addresses a database stored in a file, which
  * H2 creates when missing.</p>
  *
- * @since 0.0.3
+ * @since 0.0.1
  */
 public final class H2Url implements Url {
 
