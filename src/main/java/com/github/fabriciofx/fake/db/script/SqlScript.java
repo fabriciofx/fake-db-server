@@ -17,28 +17,22 @@ import org.cactoos.Input;
 import org.cactoos.Text;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.Split;
+import org.cactoos.text.Sticky;
 import org.cactoos.text.TextOf;
 
 /**
  * Read and execute a SQL Script.
+ *
+ * <p>The input is read only once, on the first use of the script.</p>
  *
  * @since 0.0.1
  */
 public final class SqlScript implements Script<Source> {
 
     /**
-     * Input.
+     * SQL code.
      */
-    private final Input input;
-
-    /**
-     * Ctor.
-     *
-     * @param sql The SQL code
-     */
-    public SqlScript(final Text sql) {
-        this(new InputOf(sql));
-    }
+    private final Text code;
 
     /**
      * Ctor.
@@ -46,12 +40,21 @@ public final class SqlScript implements Script<Source> {
      * @param input The SQL Script input
      */
     public SqlScript(final Input input) {
-        this.input = input;
+        this(new TextOf(input));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param sql The SQL code
+     */
+    public SqlScript(final Text sql) {
+        this.code = new Sticky(sql);
     }
 
     @Override
     public String asString() throws Exception {
-        return new TextOf(this.input).asString();
+        return this.code.asString();
     }
 
     @Override
@@ -59,7 +62,7 @@ public final class SqlScript implements Script<Source> {
         final StringJoiner joiner = new StringJoiner(" ");
         try (
             Reader reader = new InputStreamReader(
-                this.input.stream(),
+                new InputOf(this.code).stream(),
                 StandardCharsets.UTF_8
             )
         ) {

@@ -4,9 +4,11 @@
  */
 package com.github.fabriciofx.fake.db.script;
 
+import com.github.fabriciofx.fake.db.Script;
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.Rows;
+import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -153,6 +155,26 @@ final class SqlScriptTest {
                 new TextOf("  CREATE TABLE juçara (peso INT);  -- açaí")
             ).asString(),
             "SqlScript cannot render the SQL as given"
+        );
+    }
+
+    @Test
+    void runsAfterRenderingInputReadableOnce() throws Exception {
+        final Source source = new H2Source("wxupe");
+        final Script<Source> script = new SqlScript(
+            new InputOf(
+                new ByteArrayInputStream(
+                    "CREATE TABLE pitanga (nome VARCHAR(9)); INSERT INTO pitanga VALUES ('maçã')"
+                        .getBytes(StandardCharsets.UTF_8)
+                )
+            )
+        );
+        script.asString();
+        script.run(source);
+        Assertions.assertEquals(
+            "maçã",
+            new Rows(source, "SELECT nome FROM pitanga").asString(),
+            "SqlScript cannot run after rendering an input readable only once"
         );
     }
 }
