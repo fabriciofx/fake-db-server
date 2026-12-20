@@ -206,4 +206,19 @@ final class H2ServerTest {
             );
         }
     }
+
+    @Test
+    void createsSourceOnEachResource() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new SqlScript(new TextOf("CREATE TABLE sabiá (canto INT)"))
+            )
+        ) {
+            Assertions.assertNotSame(
+                server.resource(),
+                server.resource(),
+                "H2 server reused the source of a previous resource"
+            );
+        }
+    }
 }

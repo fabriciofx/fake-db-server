@@ -13,8 +13,8 @@ import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import org.cactoos.Scalar;
-import org.cactoos.scalar.Sticky;
+import org.cactoos.Text;
+import org.cactoos.text.Sticky;
 
 /**
  * H2 server, for unit testing.
@@ -26,9 +26,9 @@ import org.cactoos.scalar.Sticky;
 public final class H2Server implements Server<Source> {
 
     /**
-     * The Database source.
+     * Database name.
      */
-    private final Scalar<Source> scalar;
+    private final Text database;
 
     /**
      * SQL Script to initialize the database.
@@ -48,9 +48,7 @@ public final class H2Server implements Server<Source> {
      * @param script SqlScript to initialize the database
      */
     public H2Server(final Script<Source> script) {
-        this.scalar = new Sticky<>(
-            () -> new H2Source(new RandomName().asString())
-        );
+        this.database = new Sticky(new RandomName());
         this.script = script;
     }
 
@@ -74,7 +72,7 @@ public final class H2Server implements Server<Source> {
 
     @Override
     public Source resource() throws Exception {
-        return this.scalar.value();
+        return new H2Source(this.database.asString());
     }
 
     @Override
