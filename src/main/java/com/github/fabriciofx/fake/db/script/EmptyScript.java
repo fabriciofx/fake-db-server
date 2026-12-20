@@ -5,14 +5,14 @@
 package com.github.fabriciofx.fake.db.script;
 
 import com.github.fabriciofx.fake.db.Script;
-import javax.sql.DataSource;
+import com.github.fabriciofx.fake.db.Source;
 
 /**
  * An empty SQL Script.
  *
  * @since 0.0.1
  */
-public final class EmptyScript implements Script<DataSource> {
+public final class EmptyScript implements Script<Source> {
 
     /**
      * Ctor.
@@ -22,7 +22,12 @@ public final class EmptyScript implements Script<DataSource> {
     }
 
     @Override
-    public void run(final DataSource source) throws Exception {
+    public String asString() throws Exception {
+        return "";
+    }
+
+    @Override
+    public void run(final Source source) throws Exception {
         // Intended empty.
     }
 }

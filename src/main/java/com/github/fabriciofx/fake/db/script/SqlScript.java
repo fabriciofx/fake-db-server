@@ -5,6 +5,7 @@
 package com.github.fabriciofx.fake.db.script;
 
 import com.github.fabriciofx.fake.db.Script;
+import com.github.fabriciofx.fake.db.Source;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.io.Reader;
@@ -12,18 +13,18 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.util.StringJoiner;
-import javax.sql.DataSource;
 import org.cactoos.Input;
 import org.cactoos.Text;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.Split;
+import org.cactoos.text.TextOf;
 
 /**
  * Read and execute a SQL Script.
  *
  * @since 0.0.1
  */
-public final class SqlScript implements Script<DataSource> {
+public final class SqlScript implements Script<Source> {
 
     /**
      * Input.
@@ -42,14 +43,19 @@ public final class SqlScript implements Script<DataSource> {
     /**
      * Ctor.
      *
-     * @param npt The SQL Script input
+     * @param input The SQL Script input
      */
-    public SqlScript(final Input npt) {
-        this.input = npt;
+    public SqlScript(final Input input) {
+        this.input = input;
     }
 
     @Override
-    public void run(final DataSource source) throws Exception {
+    public String asString() throws Exception {
+        return new TextOf(this.input).asString();
+    }
+
+    @Override
+    public void run(final Source source) throws Exception {
         final StringJoiner joiner = new StringJoiner(" ");
         try (
             Reader reader = new InputStreamReader(
@@ -57,9 +63,9 @@ public final class SqlScript implements Script<DataSource> {
                 StandardCharsets.UTF_8
             )
         ) {
-            try (LineNumberReader liner = new LineNumberReader(reader)) {
+            try (LineNumberReader lnr = new LineNumberReader(reader)) {
                 while (true) {
-                    final String line = liner.readLine();
+                    final String line = lnr.readLine();
                     if (line == null) {
                         break;
                     }

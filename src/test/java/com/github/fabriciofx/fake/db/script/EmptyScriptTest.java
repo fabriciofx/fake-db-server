@@ -26,4 +26,13 @@ final class EmptyScriptTest {
             "EmptyScript cannot run without connecting to the data source"
         );
     }
+
+    @Test
+    void rendersNoSql() throws Exception {
+        Assertions.assertEquals(
+            "",
+            new EmptyScript().asString(),
+            "EmptyScript rendered some SQL"
+        );
+    }
 }

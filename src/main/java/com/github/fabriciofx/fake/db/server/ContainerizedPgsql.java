@@ -11,7 +11,6 @@ import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.PgsqlSource;
 import com.github.fabriciofx.fake.db.url.PgsqlUrl;
 import java.io.IOException;
-import javax.sql.DataSource;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
@@ -33,7 +32,7 @@ public final class ContainerizedPgsql implements Server<Source> {
     /**
      * SQL Script to initialize the database.
      */
-    private final Script<DataSource> script;
+    private final Script<Source> script;
 
     /**
      * Ctor.
@@ -47,7 +46,7 @@ public final class ContainerizedPgsql implements Server<Source> {
      *
      * @param script SQL Script to initialize the database
      */
-    public ContainerizedPgsql(final Script<DataSource> script) {
+    public ContainerizedPgsql(final Script<Source> script) {
         this.container = new Unchecked<>(
             new Sticky<>(
                 () -> new PostgreSQLContainer("postgres:latest")

@@ -4,14 +4,15 @@
  */
 package com.github.fabriciofx.fake.db.script;
 
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import javax.sql.DataSource;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.Joined;
+import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,7 +28,7 @@ final class SqlScriptTest {
 
     @Test
     void executesEveryStatement() throws Exception {
-        final DataSource source = new H2Source("qmzrt");
+        final Source source = new H2Source("qmzrt");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -45,7 +46,7 @@ final class SqlScriptTest {
 
     @Test
     void joinsStatementSpanningManyLines() throws Exception {
-        final DataSource source = new H2Source("lwkhy");
+        final Source source = new H2Source("lwkhy");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -66,7 +67,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresDoubleDashComments() throws Exception {
-        final DataSource source = new H2Source("vgedu");
+        final Source source = new H2Source("vgedu");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -85,7 +86,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresDoubleSlashComments() throws Exception {
-        final DataSource source = new H2Source("nfoxa");
+        final Source source = new H2Source("nfoxa");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -104,7 +105,7 @@ final class SqlScriptTest {
 
     @Test
     void ignoresBlankLines() throws Exception {
-        final DataSource source = new H2Source("tjcpo");
+        final Source source = new H2Source("tjcpo");
         new SqlScript(
             new Joined(
                 System.lineSeparator(),
@@ -135,12 +136,23 @@ final class SqlScriptTest {
             ).asString(),
             StandardCharsets.UTF_8
         );
-        final DataSource source = new H2Source("ybsiw");
+        final Source source = new H2Source("ybsiw");
         new SqlScript(new InputOf(file)).run(source);
         Assertions.assertEquals(
             "Olinda",
             new Rows(source, "SELECT name FROM city").asString(),
             "SqlScript cannot read the script from a file"
+        );
+    }
+
+    @Test
+    void rendersSqlAsGiven() throws Exception {
+        Assertions.assertEquals(
+            "  CREATE TABLE juçara (peso INT);  -- açaí",
+            new SqlScript(
+                new TextOf("  CREATE TABLE juçara (peso INT);  -- açaí")
+            ).asString(),
+            "SqlScript cannot render the SQL as given"
         );
     }
 }
