@@ -107,7 +107,7 @@ public final class PgsqlSource implements Source {
      * @param password Default password
      */
     public PgsqlSource(
-        final Url url,
+        final PgsqlUrl url,
         final String username,
         final String password
     ) {

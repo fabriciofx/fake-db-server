@@ -115,7 +115,7 @@ public final class MysqlSource implements Source {
      * @param password The user password
      */
     public MysqlSource(
-        final Url url,
+        final MysqlUrl url,
         final String username,
         final String password
     ) {

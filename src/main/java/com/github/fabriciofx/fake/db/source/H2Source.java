@@ -7,6 +7,7 @@ package com.github.fabriciofx.fake.db.source;
 
 import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.url.H2Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.io.PrintWriter;
 import java.sql.Connection;
@@ -47,7 +48,16 @@ public final class H2Source implements Source {
      *
      * @param url JDBC URL
      */
-    public H2Source(final Url url) {
+    public H2Source(final H2Url url) {
+        this(new org.h2.Driver(), url);
+    }
+
+    /**
+     * Public ctor.
+     *
+     * @param url JDBC URL
+     */
+    public H2Source(final MemH2Url url) {
         this(new org.h2.Driver(), url);
     }
 
@@ -55,7 +65,7 @@ public final class H2Source implements Source {
      * Public ctor.
      *
      * @param driver H2 Driver
-     * @param database DB name
+     * @param database Database name
      */
     public H2Source(final Driver driver, final String database) {
         this(driver, new MemH2Url(database));
@@ -67,9 +77,29 @@ public final class H2Source implements Source {
      * @param driver H2 Driver
      * @param url JDBC URL
      */
-    public H2Source(final Driver driver, final Url url) {
-        this.driver = driver;
+    public H2Source(final Driver driver, final H2Url url) {
+        this(url, driver);
+    }
+
+    /**
+     * Public ctor.
+     *
+     * @param driver H2 Driver
+     * @param url JDBC URL
+     */
+    public H2Source(final Driver driver, final MemH2Url url) {
+        this(url, driver);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param url JDBC URL
+     * @param driver H2 Driver
+     */
+    private H2Source(final Url url, final Driver driver) {
         this.url = url;
+        this.driver = driver;
     }
 
     @Override
