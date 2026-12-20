@@ -63,6 +63,7 @@
     </site>
   </distributionManagement>
   <properties>
+    <github.repo>fabriciofx/fake-db-server</github.repo>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <dependencies>
