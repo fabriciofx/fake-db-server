@@ -2,34 +2,30 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db;
+package com.github.fabriciofx.fake.db.server;
 
-import java.io.Closeable;
+import com.github.fabriciofx.fake.db.Server;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.cactoos.Scalar;
 import org.cactoos.list.ListOf;
-import org.cactoos.scalar.Sticky;
 
 /**
- * Represents a set of servers.
+ * Represents a set of servers as a single one.
+ *
+ * <p>Its resource is made of the resources of all the servers, in the same
+ * order, and it is alive while all of them are.</p>
  *
  * @param <T> The type of resource provided by servers
  * @since 0.0.1
  */
 @SuppressWarnings("PMD.AvoidCatchingGenericException")
-public final class Servers<T> implements Closeable {
+public final class Servers<T> implements Server<Iterable<T>> {
 
     /**
      * All servers.
      */
     private final List<Server<T>> all;
-
-    /**
-     * Servers already started.
-     */
-    private final Scalar<List<Server<T>>> started;
 
     /**
      * Ctor.
@@ -48,34 +44,19 @@ public final class Servers<T> implements Closeable {
      */
     public Servers(final List<Server<T>> servers) {
         this.all = new ListOf<>(servers);
-        this.started = new Sticky<>(
-            () -> {
-                for (final Server<T> server : this.all) {
-                    server.start();
-                }
-                return this.all;
-            }
-        );
-    }
-
-    /**
-     * Get a list of valid resources.
-     *
-     * <p>The servers are started only once, on the first call.</p>
-     *
-     * @return A list of resources
-     * @throws Exception if fails
-     */
-    public Iterable<T> resources() throws Exception {
-        final List<T> resources = new ArrayList<>(this.all.size());
-        for (final Server<T> server : this.started.value()) {
-            resources.add(server.resource());
-        }
-        return resources;
     }
 
     @Override
-    public void close() throws IOException {
+    public void start() throws Exception {
+        for (final Server<T> server : this.all) {
+            if (!server.alive()) {
+                server.start();
+            }
+        }
+    }
+
+    @Override
+    public void stop() throws IOException {
         final List<Exception> failures = new ArrayList<>(this.all.size());
         for (final Server<T> server : this.all) {
             try {
@@ -97,5 +78,24 @@ public final class Servers<T> implements Closeable {
             failures.stream().skip(1L).forEach(failure::addSuppressed);
             throw failure;
         }
+    }
+
+    @Override
+    public Iterable<T> resource() throws Exception {
+        final List<T> resources = new ArrayList<>(this.all.size());
+        for (final Server<T> server : this.all) {
+            resources.add(server.resource());
+        }
+        return resources;
+    }
+
+    @Override
+    public boolean alive() {
+        return this.all.stream().allMatch(Server::alive);
+    }
+
+    @Override
+    public void close() throws IOException {
+        this.stop();
     }
 }

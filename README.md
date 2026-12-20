@@ -98,15 +98,13 @@ final class BookTest {
 
 ## API
 
-| Interface   | Represents                                  | Implementations                                |
-|-------------|---------------------------------------------|------------------------------------------------|
-| `Server<T>` | a server that can be started and stopped    | `H2Server`, `MysqlServer`, `PgsqlServer`       |
-| `Source`    | a `DataSource` that knows its URL           | `H2Source`, `MysqlSource`, `PgsqlSource`       |
-| `Script<T>` | SQL code that initializes a database        | `SqlScript`, `EmptyScript`                     |
-| `Url`       | the JDBC URL of a database                  | `H2Url`, `MemH2Url`, `MysqlUrl`, `PgsqlUrl`    |
-| `Param`     | a validated parameter of a JDBC URL         | `H2Param`, `MysqlParam`, `PgsqlParam`          |
-
-There is also `Servers<T>`, a class that handles many servers at once.
+| Interface   | Represents                               | Implementations                                     |
+|-------------|------------------------------------------|-----------------------------------------------------|
+| `Server<T>` | a server that can be started and stopped | `H2Server`, `MysqlServer`, `PgsqlServer`, `Servers` |
+| `Source`    | a `DataSource` that knows its URL        | `H2Source`, `MysqlSource`, `PgsqlSource`            |
+| `Script<T>` | SQL code that initializes a database     | `SqlScript`, `EmptyScript`                          |
+| `Url`       | the JDBC URL of a database               | `H2Url`, `MemH2Url`, `MysqlUrl`, `PgsqlUrl`         |
+| `Param`     | a validated parameter of a JDBC URL      | `H2Param`, `MysqlParam`, `PgsqlParam`               |
 
 ### Server
 
@@ -154,21 +152,23 @@ Lines that start with `--` or `//` are ignored. Statements are split at every
 
 ### Servers
 
-`Servers` starts all its servers when the resources are requested for the first
-time and stops them all when it is closed, even if one of them fails to stop:
+`Servers` handles many servers as a single one. It starts the servers that are
+not alive yet, provides the resources of all of them, and stops them all, even
+if one of them fails to stop:
 
 ```java
 final Script<Source> script = new SqlScript(
     new TextOf("CREATE TABLE city (name VARCHAR(50))")
 );
 try (
-    Servers<Source> servers = new Servers<>(
+    Server<Iterable<Source>> servers = new Servers<>(
         new H2Server(script),
         new MysqlServer(script),
         new PgsqlServer(script)
     )
 ) {
-    for (final Source source : servers.resources()) {
+    servers.start();
+    for (final Source source : servers.resource()) {
         System.out.println(source.url().asString());
     }
 }

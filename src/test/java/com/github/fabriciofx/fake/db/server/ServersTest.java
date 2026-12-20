@@ -2,10 +2,11 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db;
+package com.github.fabriciofx.fake.db.server;
 
+import com.github.fabriciofx.fake.db.Server;
+import com.github.fabriciofx.fake.db.Source;
 import com.github.fabriciofx.fake.db.script.SqlScript;
-import com.github.fabriciofx.fake.db.server.H2Server;
 import com.github.fabriciofx.fake.db.text.Rows;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.IsTrue;
 
 /**
  * Tests for {@link Servers}.
@@ -31,7 +33,7 @@ final class ServersTest {
     @Test
     void providesResourcesOfStartedServers() throws Exception {
         try (
-            Servers<Source> servers = new Servers<>(
+            Server<Iterable<Source>> servers = new Servers<>(
                 new H2Server(
                     new SqlScript(
                         new TextOf("CREATE TABLE rio AS SELECT 'Tietê' AS nome")
@@ -44,13 +46,14 @@ final class ServersTest {
                 )
             )
         ) {
+            servers.start();
             new Assertion<>(
                 "Servers cannot provide the resources of started servers",
                 new Joined(
                     new TextOf("|"),
                     new Mapped<>(
                         source -> new Rows(source, "SELECT nome FROM rio"),
-                        servers.resources()
+                        servers.resource()
                     )
                 ),
                 new IsText("Tietê|Japurá")
@@ -127,7 +130,7 @@ final class ServersTest {
     @Test
     void startsServersOnlyOnce() throws Exception {
         try (
-            Servers<Source> servers = new Servers<>(
+            Server<Iterable<Source>> servers = new Servers<>(
                 new H2Server(
                     new SqlScript(
                         new TextOf("CREATE TABLE lago AS SELECT 'Paranoá' AS nome")
@@ -135,17 +138,53 @@ final class ServersTest {
                 )
             )
         ) {
-            servers.resources();
+            servers.start();
+            servers.start();
             new Assertion<>(
-                "Servers cannot provide the resources twice",
+                "Servers cannot be started twice",
                 new Joined(
                     new TextOf("|"),
                     new Mapped<>(
                         source -> new Rows(source, "SELECT nome FROM lago"),
-                        servers.resources()
+                        servers.resource()
                     )
                 ),
                 new IsText("Paranoá")
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isAliveWhenAllServersAre() throws Exception {
+        try (
+            Server<Iterable<Source>> servers = new Servers<>(
+                new H2Server(),
+                new H2Server()
+            )
+        ) {
+            servers.start();
+            new Assertion<>(
+                "Servers are not alive after all servers started",
+                servers.alive(),
+                new IsTrue()
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveWhenOneServerIsNot() throws Exception {
+        final Server<Source> started = new H2Server();
+        try (
+            Server<Iterable<Source>> servers = new Servers<>(
+                started,
+                new H2Server()
+            )
+        ) {
+            started.start();
+            new Assertion<>(
+                "Servers are alive although one server is not",
+                servers.alive(),
+                new IsEqual<>(false)
             ).affirm();
         }
     }

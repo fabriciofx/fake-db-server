@@ -2,7 +2,9 @@
  * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
  * SPDX-License-Identifier: MIT
  */
-package com.github.fabriciofx.fake.db;
+package com.github.fabriciofx.fake.db.server;
+
+import com.github.fabriciofx.fake.db.Server;
 
 /**
  * Server that provides a fixed text and stops by running a given action.
