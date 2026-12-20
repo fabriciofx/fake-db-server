@@ -41,6 +41,78 @@ public final class MysqlUrl implements Url {
      * @since 0.0.3
      */
     public MysqlUrl(
+        final String hostname,
+        final int port,
+        final String database,
+        final MysqlParam<?>... params
+    ) {
+        this(hostname, port, database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
+        final String hostname,
+        final int port,
+        final String database,
+        final Iterable<? extends MysqlParam<?>> params
+    ) {
+        this(hostname, port, new TextOf(database), params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
+        final String hostname,
+        final int port,
+        final Text database,
+        final MysqlParam<?>... params
+    ) {
+        this(hostname, port, database, new IterableOf<>(params));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
+        final String hostname,
+        final int port,
+        final Text database,
+        final Iterable<? extends MysqlParam<?>> params
+    ) {
+        this(new TextOf(hostname), port, database, params);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param hostname Server hostname or IPv4 Address
+     * @param port Server port
+     * @param database Database name
+     * @param params Parameters
+     * @since 0.0.3
+     */
+    public MysqlUrl(
         final Text hostname,
         final int port,
         final Text database,

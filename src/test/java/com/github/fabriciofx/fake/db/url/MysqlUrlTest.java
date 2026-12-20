@@ -186,4 +186,29 @@ final class MysqlUrlTest {
             )
         ).affirm();
     }
+
+    @Test
+    void buildsUrlFromHostPortAndDatabase() {
+        new Assertion<>(
+            "MysqlUrl cannot build a URL from host, port and database",
+            new MysqlUrl("vm7", 5381, "pomar", new MysqlParam<>("connectTimeout", 61)),
+            new IsText(
+                "jdbc:mysql://vm7:5381/pomar?connectTimeout=61&useSSL=false&serverTimezone=UTC"
+            )
+        ).affirm();
+    }
+
+    @Test
+    void buildsUrlFromHostPortAndDatabaseText() {
+        new Assertion<>(
+            "MysqlUrl cannot build a URL from host, port and database text",
+            new MysqlUrl(
+                "vm8",
+                4157,
+                new TextOf("quinta"),
+                new ListOf<>(new MysqlParam<>("maxRows", 19))
+            ),
+            new IsText("jdbc:mysql://vm8:4157/quinta?maxRows=19&useSSL=false&serverTimezone=UTC")
+        ).affirm();
+    }
 }
