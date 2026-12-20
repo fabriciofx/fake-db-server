@@ -63,7 +63,7 @@ final class H2SourceTest {
                 new H2Source(
                     new MemH2Url(
                         "pantanal",
-                        new H2Param(
+                        new H2Param<>(
                             "INIT",
                             "CREATE SCHEMA IF NOT EXISTS mangue;SET SCHEMA mangue"
                         )

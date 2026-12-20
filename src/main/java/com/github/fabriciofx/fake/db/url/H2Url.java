@@ -33,7 +33,7 @@ public final class H2Url implements Url {
      * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final Path file, final H2Param... params) {
+    public H2Url(final Path file, final H2Param<?>... params) {
         this(file, new IterableOf<>(params));
     }
 
@@ -43,7 +43,7 @@ public final class H2Url implements Url {
      * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final Path file, final Iterable<H2Param> params) {
+    public H2Url(final Path file, final Iterable<? extends H2Param<?>> params) {
         this(
             new FormattedText("jdbc:h2:file:%s", file.toAbsolutePath()),
             params
@@ -56,7 +56,7 @@ public final class H2Url implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text base, final H2Param... params) {
+    public H2Url(final Text base, final H2Param<?>... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -66,12 +66,12 @@ public final class H2Url implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text base, final Iterable<H2Param> params) {
+    public H2Url(final Text base, final Iterable<? extends H2Param<?>> params) {
         this.url = new JdbcUrl(base, ";", ";", params);
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

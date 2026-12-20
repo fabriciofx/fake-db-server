@@ -36,7 +36,7 @@ public final class PgsqlUrl implements Url {
         final String hostname,
         final int port,
         final String database,
-        final PgsqlParam... params
+        final PgsqlParam<?>... params
     ) {
         this(hostname, port, database, new IterableOf<>(params));
     }
@@ -53,7 +53,7 @@ public final class PgsqlUrl implements Url {
         final String hostname,
         final int port,
         final String database,
-        final Iterable<PgsqlParam> params
+        final Iterable<? extends PgsqlParam<?>> params
     ) {
         this(
             new FormattedText(
@@ -72,7 +72,7 @@ public final class PgsqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text base, final PgsqlParam... params) {
+    public PgsqlUrl(final Text base, final PgsqlParam<?>... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -82,12 +82,12 @@ public final class PgsqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text base, final Iterable<PgsqlParam> params) {
+    public PgsqlUrl(final Text base, final Iterable<? extends PgsqlParam<?>> params) {
         this.url = new JdbcUrl(base, "?", "&", params);
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

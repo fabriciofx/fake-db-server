@@ -78,7 +78,7 @@ final class SqliteSourceTest {
                 new SqliteSource(
                     new MemSqliteUrl(
                         "pantanal",
-                        new SqliteParam("foreign_keys", "true")
+                        new SqliteParam<>("foreign_keys", true)
                     )
                 ),
                 "PRAGMA foreign_keys"

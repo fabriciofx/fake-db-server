@@ -12,9 +12,10 @@ import org.cactoos.Text;
  * <p>Represents a parameter of a connection URL. As text, it is the name and
  * the value ready to be placed in the URL.</p>
  *
+ * @param <T> The type of the value
  * @since 0.0.1
  */
-public interface Param extends Text {
+public interface Param<T> extends Text {
 
     /**
      * Name of the parameter.
@@ -30,5 +31,5 @@ public interface Param extends Text {
      * @return The value
      * @throws Exception if the value is invalid
      */
-    String value() throws Exception;
+    T value() throws Exception;
 }

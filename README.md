@@ -105,7 +105,7 @@ final class BookTest {
 | `Source`    | a `DataSource` that knows its URL        | `H2Source`, `SqliteSource`, `MysqlSource`, `PgsqlSource`                 |
 | `Script<T>` | SQL code that initializes a database     | `SqlScript`, `EmptyScript`                                               |
 | `Url`       | the JDBC URL of a database               | `H2Url`, `MemH2Url`, `SqliteUrl`, `MemSqliteUrl`, `MysqlUrl`, `PgsqlUrl` |
-| `Param`     | a validated parameter of a JDBC URL      | `H2Param`, `SqliteParam`, `MysqlParam`, `PgsqlParam`                     |
+| `Param<T>`  | a validated parameter of a JDBC URL      | `H2Param`, `SqliteParam`, `MysqlParam`, `PgsqlParam`                     |
 
 ### Server
 
@@ -196,16 +196,18 @@ final Source pgsql = new PgsqlSource(
 
 ### Url and Param
 
-A `Url` accepts only the parameters of its own database. The name of a parameter
-is validated when the URL is used, and so is its value, except in H2:
+A `Url` accepts only the parameters of its own database. The value of a
+parameter can be of any type, such as a text, a number or a boolean. The name of
+a parameter is validated when the URL is used, and so is its value, except in
+H2:
 
 ```java
 final Url pgsql = new PgsqlUrl(
     "localhost",
     5432,
     "library",
-    new PgsqlParam("sslmode", "disable"),
-    new PgsqlParam("loginTimeout", "10")
+    new PgsqlParam<>("sslmode", "disable"),
+    new PgsqlParam<>("loginTimeout", 10)
 );
 pgsql.asString();
 ```

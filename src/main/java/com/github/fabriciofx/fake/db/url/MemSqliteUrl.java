@@ -31,7 +31,7 @@ public final class MemSqliteUrl implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemSqliteUrl(final String database, final SqliteParam... params) {
+    public MemSqliteUrl(final String database, final SqliteParam<?>... params) {
         this(database, new IterableOf<>(params));
     }
 
@@ -41,7 +41,7 @@ public final class MemSqliteUrl implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemSqliteUrl(final String database, final Iterable<SqliteParam> params) {
+    public MemSqliteUrl(final String database, final Iterable<? extends SqliteParam<?>> params) {
         this.url = new JdbcUrl(
             new FormattedText(
                 "jdbc:sqlite:file:%s?mode=memory&cache=shared",
@@ -54,7 +54,7 @@ public final class MemSqliteUrl implements Url {
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

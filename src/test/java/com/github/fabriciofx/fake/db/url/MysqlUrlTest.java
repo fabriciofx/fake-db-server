@@ -86,8 +86,8 @@ final class MysqlUrlTest {
             "MysqlUrl cannot append the given parameters",
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm4:3907/ilha"),
-                new MysqlParam("useSSL", "true"),
-                new MysqlParam("connectTimeout", "557")
+                new MysqlParam<>("useSSL", true),
+                new MysqlParam<>("connectTimeout", 557)
             ),
             new IsText("jdbc:mysql://vm4:3907/ilha?useSSL=true&connectTimeout=557")
         ).affirm();
@@ -100,8 +100,8 @@ final class MysqlUrlTest {
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm7:4219/cais"),
                 new ListOf<>(
-                    new MysqlParam("useSSL", "true"),
-                    new MysqlParam("connectTimeout", "683")
+                    new MysqlParam<>("useSSL", true),
+                    new MysqlParam<>("connectTimeout", 683)
                 )
             ),
             new IsText("jdbc:mysql://vm7:4219/cais?useSSL=true&connectTimeout=683")
@@ -117,8 +117,8 @@ final class MysqlUrlTest {
                     Param::asString,
                     new MysqlUrl(
                         new TextOf("jdbc:mysql://vm6:4519/engenho"),
-                        new MysqlParam("useSSL", "true"),
-                        new MysqlParam("connectTimeout", "557")
+                        new MysqlParam<>("useSSL", true),
+                        new MysqlParam<>("connectTimeout", 557)
                     ).params()
                 )
             ),
@@ -140,7 +140,7 @@ final class MysqlUrlTest {
                     Param::asString,
                     new MysqlUrl(
                         new TextOf("jdbc:mysql://vm1:5309/sertao"),
-                        new MysqlParam("connectTimeout", "859")
+                        new MysqlParam<>("connectTimeout", 859)
                     ).params()
                 )
             ),
@@ -163,7 +163,7 @@ final class MysqlUrlTest {
                     Param::asString,
                     new MysqlUrl(
                         new TextOf("jdbc:mysql://vm5:4637/garoa?useSSL=true"),
-                        new MysqlParam("connectTimeout", "271")
+                        new MysqlParam<>("connectTimeout", 271)
                     ).params()
                 )
             ),

@@ -16,9 +16,10 @@ import org.sqlite.SQLiteConfig;
  * the choices when the driver restricts them. As the driver does not decode the
  * value, it cannot have the characters that delimit the parameters of a URL.</p>
  *
+ * @param <T> The type of the value
  * @since 0.0.2
  */
-public final class SqliteParam implements Param {
+public final class SqliteParam<T> implements Param<T> {
 
     /**
      * Name.
@@ -28,7 +29,7 @@ public final class SqliteParam implements Param {
     /**
      * Value.
      */
-    private final String value;
+    private final T value;
 
     /**
      * Ctor.
@@ -36,7 +37,7 @@ public final class SqliteParam implements Param {
      * @param name Name
      * @param value Value
      */
-    public SqliteParam(final String name, final String value) {
+    public SqliteParam(final String name, final T value) {
         this.name = name;
         this.value = value;
     }
@@ -48,12 +49,12 @@ public final class SqliteParam implements Param {
     }
 
     @Override
-    public String value() throws Exception {
+    public T value() throws Exception {
         final String[] choices = this.pragma().choices;
         if (
             choices != null
                 && Arrays.stream(choices).noneMatch(
-                    this.value::equalsIgnoreCase
+                    String.valueOf(this.value)::equalsIgnoreCase
                 )
         ) {
             throw new IllegalArgumentException(
@@ -65,7 +66,7 @@ public final class SqliteParam implements Param {
                 )
             );
         }
-        if (this.value.matches(".*[&=].*")) {
+        if (String.valueOf(this.value).matches(".*[&=].*")) {
             throw new IllegalArgumentException(
                 String.format(
                     "Value of SQLite parameter '%s' cannot have '&' or '='",
@@ -78,7 +79,7 @@ public final class SqliteParam implements Param {
 
     @Override
     public String asString() throws Exception {
-        return String.join("=", this.name(), this.value());
+        return String.join("=", this.name(), String.valueOf(this.value()));
     }
 
     private SQLiteConfig.Pragma pragma() {

@@ -33,7 +33,7 @@ public final class SqliteUrl implements Url {
      * @param file Path of the database file
      * @param params Parameters
      */
-    public SqliteUrl(final Path file, final SqliteParam... params) {
+    public SqliteUrl(final Path file, final SqliteParam<?>... params) {
         this(file, new IterableOf<>(params));
     }
 
@@ -43,7 +43,7 @@ public final class SqliteUrl implements Url {
      * @param file Path of the database file
      * @param params Parameters
      */
-    public SqliteUrl(final Path file, final Iterable<SqliteParam> params) {
+    public SqliteUrl(final Path file, final Iterable<? extends SqliteParam<?>> params) {
         this(
             new FormattedText("jdbc:sqlite:%s", file.toAbsolutePath().toUri()),
             params
@@ -56,7 +56,7 @@ public final class SqliteUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public SqliteUrl(final Text base, final SqliteParam... params) {
+    public SqliteUrl(final Text base, final SqliteParam<?>... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -66,12 +66,12 @@ public final class SqliteUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public SqliteUrl(final Text base, final Iterable<SqliteParam> params) {
+    public SqliteUrl(final Text base, final Iterable<? extends SqliteParam<?>> params) {
         this.url = new JdbcUrl(base, "?", "&", params);
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

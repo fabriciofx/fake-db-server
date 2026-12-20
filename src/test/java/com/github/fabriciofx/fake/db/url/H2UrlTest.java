@@ -40,7 +40,7 @@ final class H2UrlTest {
             "H2Url cannot build an absolute URL from a relative path",
             new H2Url(
                 Path.of("várzea"),
-                new H2Param("MODE", "Derby")
+                new H2Param<>("MODE", "Derby")
             ),
             new IsText(
                 String.format(
@@ -66,8 +66,8 @@ final class H2UrlTest {
             "H2Url cannot append the given parameters",
             new H2Url(
                 new TextOf("jdbc:h2:mem:igarape"),
-                new H2Param("MODE", "Oracle"),
-                new H2Param("LOCK_TIMEOUT", "613")
+                new H2Param<>("MODE", "Oracle"),
+                new H2Param<>("LOCK_TIMEOUT", 613)
             ),
             new IsText("jdbc:h2:mem:igarape;MODE=Oracle;LOCK_TIMEOUT=613")
         ).affirm();
@@ -80,8 +80,8 @@ final class H2UrlTest {
             new H2Url(
                 new TextOf("jdbc:h2:mem:duna"),
                 new ListOf<>(
-                    new H2Param("MODE", "DB2"),
-                    new H2Param("LOCK_TIMEOUT", "829")
+                    new H2Param<>("MODE", "DB2"),
+                    new H2Param<>("LOCK_TIMEOUT", 829)
                 )
             ),
             new IsText("jdbc:h2:mem:duna;MODE=DB2;LOCK_TIMEOUT=829")
@@ -97,8 +97,8 @@ final class H2UrlTest {
                     Param::asString,
                     new H2Url(
                         Path.of("chapada"),
-                        new H2Param("MODE", "Derby"),
-                        new H2Param("LOCK_TIMEOUT", "947")
+                        new H2Param<>("MODE", "Derby"),
+                        new H2Param<>("LOCK_TIMEOUT", 947)
                     ).params()
                 )
             ),
@@ -120,7 +120,7 @@ final class H2UrlTest {
                     Param::asString,
                     new H2Url(
                         new TextOf("jdbc:h2:mem:falesia;MODE=MySQL"),
-                        new H2Param("LOCK_TIMEOUT", "389")
+                        new H2Param<>("LOCK_TIMEOUT", 389)
                     ).params()
                 )
             ),

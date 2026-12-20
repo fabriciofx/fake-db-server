@@ -23,5 +23,5 @@ public interface Url extends Text {
      *
      * @return The parameters
      */
-    Iterable<Param> params();
+    Iterable<Param<?>> params();
 }

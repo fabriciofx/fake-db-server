@@ -49,8 +49,8 @@ final class PgsqlUrlTest {
             "PgsqlUrl cannot append the given parameters",
             new PgsqlUrl(
                 "vm3", 5903, "serra",
-                new PgsqlParam("sslmode", "disable"),
-                new PgsqlParam("loginTimeout", "29")
+                new PgsqlParam<>("sslmode", "disable"),
+                new PgsqlParam<>("loginTimeout", 29)
             ),
             new IsText("jdbc:postgresql://vm3:5903/serra?sslmode=disable&loginTimeout=29")
         ).affirm();
@@ -63,8 +63,8 @@ final class PgsqlUrlTest {
             new PgsqlUrl(
                 "vm8", 6317, "vale",
                 new ListOf<>(
-                    new PgsqlParam("sslmode", "allow"),
-                    new PgsqlParam("loginTimeout", "31")
+                    new PgsqlParam<>("sslmode", "allow"),
+                    new PgsqlParam<>("loginTimeout", 31)
                 )
             ),
             new IsText("jdbc:postgresql://vm8:6317/vale?sslmode=allow&loginTimeout=31")
@@ -77,7 +77,7 @@ final class PgsqlUrlTest {
             "PgsqlUrl cannot append a parameter after the existing ones",
             new PgsqlUrl(
                 new TextOf("jdbc:postgresql://vm1:5519/foz?ssl=true"),
-                new PgsqlParam("loginTimeout", "37")
+                new PgsqlParam<>("loginTimeout", 37)
             ),
             new IsText("jdbc:postgresql://vm1:5519/foz?ssl=true&loginTimeout=37")
         ).affirm();
@@ -92,8 +92,8 @@ final class PgsqlUrlTest {
                     Param::asString,
                     new PgsqlUrl(
                         "vm2", 6029, "outeiro",
-                        new PgsqlParam("sslmode", "prefer"),
-                        new PgsqlParam("loginTimeout", "41")
+                        new PgsqlParam<>("sslmode", "prefer"),
+                        new PgsqlParam<>("loginTimeout", 41)
                     ).params()
                 )
             ),

@@ -44,7 +44,7 @@ final class MemH2UrlTest {
     void replacesDefaultCloseDelay() {
         new Assertion<>(
             "MemH2Url cannot replace the default close delay",
-            new MemH2Url("restinga", new H2Param("DB_CLOSE_DELAY", "17")),
+            new MemH2Url("restinga", new H2Param<>("DB_CLOSE_DELAY", 17)),
             new IsText(
                 new Joined(
                     ";",
@@ -61,7 +61,7 @@ final class MemH2UrlTest {
     void replacesDefaultInit() {
         new Assertion<>(
             "MemH2Url cannot replace the default init",
-            new MemH2Url("caatinga", new H2Param("INIT", "SET @z=43")),
+            new MemH2Url("caatinga", new H2Param<>("INIT", "SET @z=43")),
             new IsText(
                 new Joined(
                     ";",
@@ -77,7 +77,7 @@ final class MemH2UrlTest {
     void replacesDefaultRegardlessOfCase() {
         new Assertion<>(
             "MemH2Url kept a default given in lower case",
-            new MemH2Url("cerrado", new H2Param("db_close_delay", "23")),
+            new MemH2Url("cerrado", new H2Param<>("db_close_delay", 23)),
             new IsText(
                 new Joined(
                     ";",
@@ -97,7 +97,7 @@ final class MemH2UrlTest {
             new ListOf<>(
                 new Mapped<>(
                     Param::asString,
-                    new MemH2Url("mangue", new H2Param("MODE", "Oracle")).params()
+                    new MemH2Url("mangue", new H2Param<>("MODE", "Oracle")).params()
                 )
             ),
             new IsEqual<>(
@@ -117,7 +117,7 @@ final class MemH2UrlTest {
             new ListOf<>(
                 new Mapped<>(
                     Param::asString,
-                    new MemH2Url("pampa", new H2Param("INIT", "SET @k=71")).params()
+                    new MemH2Url("pampa", new H2Param<>("INIT", "SET @k=71")).params()
                 )
             ),
             new IsEqual<>(

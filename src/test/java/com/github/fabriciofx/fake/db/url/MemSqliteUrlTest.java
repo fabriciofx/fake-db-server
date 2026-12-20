@@ -37,8 +37,8 @@ final class MemSqliteUrlTest {
             "MemSqliteUrl cannot append the given parameters",
             new MemSqliteUrl(
                 "restinga",
-                new SqliteParam("foreign_keys", "true"),
-                new SqliteParam("busy_timeout", "837")
+                new SqliteParam<>("foreign_keys", true),
+                new SqliteParam<>("busy_timeout", 837)
             ),
             new IsText(
                 "jdbc:sqlite:file:restinga?mode=memory&cache=shared&foreign_keys=true&busy_timeout=837"
@@ -52,7 +52,7 @@ final class MemSqliteUrlTest {
             "MemSqliteUrl cannot append an iterable of parameters",
             new MemSqliteUrl(
                 "caatinga",
-                new ListOf<>(new SqliteParam("cache_size", "419"))
+                new ListOf<>(new SqliteParam<>("cache_size", 419))
             ),
             new IsText(
                 "jdbc:sqlite:file:caatinga?mode=memory&cache=shared&cache_size=419"
@@ -69,8 +69,8 @@ final class MemSqliteUrlTest {
                     Param::asString,
                     new MemSqliteUrl(
                         "mangue",
-                        new SqliteParam("recursive_triggers", "true"),
-                        new SqliteParam("busy_timeout", "149")
+                        new SqliteParam<>("recursive_triggers", true),
+                        new SqliteParam<>("busy_timeout", 149)
                     ).params()
                 )
             ),

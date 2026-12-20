@@ -42,7 +42,7 @@ final class SqliteUrlTest {
             "SqliteUrl cannot build an absolute URL from a relative path",
             new SqliteUrl(
                 Path.of("várzea.db"),
-                new SqliteParam("journal_mode", "WAL")
+                new SqliteParam<>("journal_mode", "WAL")
             ),
             new IsText(
                 String.format(
@@ -68,8 +68,8 @@ final class SqliteUrlTest {
             "SqliteUrl cannot append parameters after the existing ones",
             new SqliteUrl(
                 new TextOf("jdbc:sqlite:file:igarape.db?mode=rw"),
-                new SqliteParam("foreign_keys", "true"),
-                new SqliteParam("busy_timeout", "619")
+                new SqliteParam<>("foreign_keys", true),
+                new SqliteParam<>("busy_timeout", 619)
             ),
             new IsText(
                 "jdbc:sqlite:file:igarape.db?mode=rw&foreign_keys=true&busy_timeout=619"
@@ -84,8 +84,8 @@ final class SqliteUrlTest {
             new SqliteUrl(
                 new TextOf("jdbc:sqlite:duna.db"),
                 new ListOf<>(
-                    new SqliteParam("synchronous", "OFF"),
-                    new SqliteParam("cache_size", "523")
+                    new SqliteParam<>("synchronous", "OFF"),
+                    new SqliteParam<>("cache_size", 523)
                 )
             ),
             new IsText("jdbc:sqlite:duna.db?synchronous=OFF&cache_size=523")
@@ -101,8 +101,8 @@ final class SqliteUrlTest {
                     Param::asString,
                     new SqliteUrl(
                         Path.of("chapada.db"),
-                        new SqliteParam("temp_store", "MEMORY"),
-                        new SqliteParam("busy_timeout", "271")
+                        new SqliteParam<>("temp_store", "MEMORY"),
+                        new SqliteParam<>("busy_timeout", 271)
                     ).params()
                 )
             ),

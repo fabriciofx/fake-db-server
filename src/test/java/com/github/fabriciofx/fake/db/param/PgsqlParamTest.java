@@ -4,6 +4,7 @@
  */
 package com.github.fabriciofx.fake.db.param;
 
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
 import org.llorllale.cactoos.matchers.IsText;
@@ -22,7 +23,7 @@ final class PgsqlParamTest {
     void joinsNameAndValue() {
         new Assertion<>(
             "PgsqlParam cannot join its name and value",
-            new PgsqlParam("loginTimeout", "47"),
+            new PgsqlParam<>("loginTimeout", 47),
             new IsText("loginTimeout=47")
         ).affirm();
     }
@@ -31,7 +32,7 @@ final class PgsqlParamTest {
     void encodesValue() {
         new Assertion<>(
             "PgsqlParam cannot encode its value",
-            new PgsqlParam("ApplicationName", "café&pão"),
+            new PgsqlParam<>("ApplicationName", "café&pão"),
             new IsText("ApplicationName=caf%C3%A9%26p%C3%A3o")
         ).affirm();
     }
@@ -40,7 +41,7 @@ final class PgsqlParamTest {
     void refusesUnknownName() {
         new Assertion<>(
             "PgsqlParam accepted a name unknown by PostgreSQL",
-            () -> new PgsqlParam("jangada", "7").asString(),
+            () -> new PgsqlParam<>("jangada", 7).asString(),
             new Throws<>(IllegalArgumentException.class)
         ).affirm();
     }
@@ -49,8 +50,17 @@ final class PgsqlParamTest {
     void refusesValueOutOfChoices() {
         new Assertion<>(
             "PgsqlParam accepted a value out of the choices",
-            () -> new PgsqlParam("sslmode", "talvez").asString(),
+            () -> new PgsqlParam<>("sslmode", "talvez").asString(),
             new Throws<>(IllegalArgumentException.class)
+        ).affirm();
+    }
+
+    @Test
+    void keepsTypeOfValue() throws Exception {
+        new Assertion<>(
+            "PgsqlParam cannot keep the type of its value",
+            new PgsqlParam<>("loginTimeout", 53).value(),
+            new IsEqual<>(53)
         ).affirm();
     }
 }

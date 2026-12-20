@@ -16,9 +16,10 @@ import org.postgresql.PGProperty;
  * <p>The name must be known by the PostgreSQL driver, and the value must be
  * one of the choices when the driver restricts them.</p>
  *
+ * @param <T> The type of the value
  * @since 0.0.1
  */
-public final class PgsqlParam implements Param {
+public final class PgsqlParam<T> implements Param<T> {
 
     /**
      * Name.
@@ -28,7 +29,7 @@ public final class PgsqlParam implements Param {
     /**
      * Value.
      */
-    private final String value;
+    private final T value;
 
     /**
      * Ctor.
@@ -36,7 +37,7 @@ public final class PgsqlParam implements Param {
      * @param name Name
      * @param value Value
      */
-    public PgsqlParam(final String name, final String value) {
+    public PgsqlParam(final String name, final T value) {
         this.name = name;
         this.value = value;
     }
@@ -52,12 +53,12 @@ public final class PgsqlParam implements Param {
     }
 
     @Override
-    public String value() throws Exception {
+    public T value() throws Exception {
         final String[] choices = PGProperty.forName(this.name()).getChoices();
         if (
             choices != null
                 && Arrays.stream(choices).noneMatch(
-                    this.value::equalsIgnoreCase
+                    String.valueOf(this.value)::equalsIgnoreCase
                 )
         ) {
             throw new IllegalArgumentException(
@@ -77,7 +78,7 @@ public final class PgsqlParam implements Param {
         return String.join(
             "=",
             this.name(),
-            URLEncoder.encode(this.value(), StandardCharsets.UTF_8)
+            URLEncoder.encode(String.valueOf(this.value()), StandardCharsets.UTF_8)
         );
     }
 }

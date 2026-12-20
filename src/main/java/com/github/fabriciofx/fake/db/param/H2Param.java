@@ -13,9 +13,10 @@ import org.h2.engine.ConnectionInfo;
  *
  * <p>The name must be a setting known by the H2 driver.</p>
  *
+ * @param <T> The type of the value
  * @since 0.0.1
  */
-public final class H2Param implements Param {
+public final class H2Param<T> implements Param<T> {
 
     /**
      * Name.
@@ -25,7 +26,7 @@ public final class H2Param implements Param {
     /**
      * Value.
      */
-    private final String value;
+    private final T value;
 
     /**
      * Ctor.
@@ -33,7 +34,7 @@ public final class H2Param implements Param {
      * @param name Name
      * @param value Value
      */
-    public H2Param(final String name, final String value) {
+    public H2Param(final String name, final T value) {
         this.name = name;
         this.value = value;
     }
@@ -50,7 +51,7 @@ public final class H2Param implements Param {
     }
 
     @Override
-    public String value() throws Exception {
+    public T value() throws Exception {
         return this.value;
     }
 
@@ -59,7 +60,7 @@ public final class H2Param implements Param {
         return String.join(
             "=",
             this.name(),
-            this.value().replace("\\", "\\\\").replace(";", "\\;")
+            String.valueOf(this.value()).replace("\\", "\\\\").replace(";", "\\;")
         );
     }
 }

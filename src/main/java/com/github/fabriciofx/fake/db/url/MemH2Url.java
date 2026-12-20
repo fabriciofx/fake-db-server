@@ -34,7 +34,7 @@ public final class MemH2Url implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String database, final H2Param... params) {
+    public MemH2Url(final String database, final H2Param<?>... params) {
         this(database, new IterableOf<>(params));
     }
 
@@ -44,21 +44,21 @@ public final class MemH2Url implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String database, final Iterable<H2Param> params) {
+    public MemH2Url(final String database, final Iterable<? extends H2Param<?>> params) {
         this(
             new JdbcUrl(
                 new FormattedText("jdbc:h2:mem:%s", database),
                 ";",
                 ";",
-                new Joined<Param>(
+                new Joined<Param<?>>(
                     new Filtered<>(
                         preset -> !new Filtered<>(
                             param -> param.name().equalsIgnoreCase(preset.name()),
                             params
                         ).iterator().hasNext(),
-                        new IterableOf<Param>(
-                            new H2Param("DB_CLOSE_DELAY", "-1"),
-                            new H2Param(
+                        new IterableOf<Param<?>>(
+                            new H2Param<>("DB_CLOSE_DELAY", -1),
+                            new H2Param<>(
                                 "INIT",
                                 String.format(
                                     "CREATE SCHEMA IF NOT EXISTS %s;SET SCHEMA %s",
@@ -84,7 +84,7 @@ public final class MemH2Url implements Url {
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

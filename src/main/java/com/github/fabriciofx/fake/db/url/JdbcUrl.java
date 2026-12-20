@@ -37,7 +37,7 @@ public final class JdbcUrl implements Url {
     /**
      * Parameters.
      */
-    private final Iterable<Param> params;
+    private final Iterable<Param<?>> params;
 
     /**
      * Ctor.
@@ -51,7 +51,7 @@ public final class JdbcUrl implements Url {
         final Text base,
         final String opening,
         final String separator,
-        final Iterable<? extends Param> params
+        final Iterable<? extends Param<?>> params
     ) {
         this.base = base;
         this.opening = opening;
@@ -60,14 +60,14 @@ public final class JdbcUrl implements Url {
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.params;
     }
 
     @Override
     public String asString() throws Exception {
         final StringBuilder builder = new StringBuilder(this.base.asString());
-        for (final Param param : this.params) {
+        for (final Param<?> param : this.params) {
             if (builder.indexOf(this.opening) < 0) {
                 builder.append(this.opening);
             } else {

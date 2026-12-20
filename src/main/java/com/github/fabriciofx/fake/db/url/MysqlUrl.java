@@ -33,7 +33,7 @@ public final class MysqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text base, final MysqlParam... params) {
+    public MysqlUrl(final Text base, final MysqlParam<?>... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -43,21 +43,21 @@ public final class MysqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text base, final Iterable<MysqlParam> params) {
+    public MysqlUrl(final Text base, final Iterable<? extends MysqlParam<?>> params) {
         this.url = new JdbcUrl(
             base,
             "?",
             "&",
-            new Joined<Param>(
+            new Joined<Param<?>>(
                 params,
                 new Filtered<>(
                     preset -> !Pattern
                         .compile("[?&](useSSL|serverTimezone)=")
                         .matcher(new JdbcUrl(base, "?", "&", params).asString())
                         .find(),
-                    new IterableOf<Param>(
-                        new MysqlParam("useSSL", "false"),
-                        new MysqlParam("serverTimezone", "UTC")
+                    new IterableOf<Param<?>>(
+                        new MysqlParam<>("useSSL", false),
+                        new MysqlParam<>("serverTimezone", "UTC")
                     )
                 )
             )
@@ -65,7 +65,7 @@ public final class MysqlUrl implements Url {
     }
 
     @Override
-    public Iterable<Param> params() {
+    public Iterable<Param<?>> params() {
         return this.url.params();
     }
 

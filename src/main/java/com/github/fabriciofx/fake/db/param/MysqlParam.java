@@ -15,9 +15,10 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>The name and the value must be accepted by the MySQL driver.</p>
  *
+ * @param <T> The type of the value
  * @since 0.0.1
  */
-public final class MysqlParam implements Param {
+public final class MysqlParam<T> implements Param<T> {
 
     /**
      * Name.
@@ -27,7 +28,7 @@ public final class MysqlParam implements Param {
     /**
      * Value.
      */
-    private final String value;
+    private final T value;
 
     /**
      * Ctor.
@@ -35,7 +36,7 @@ public final class MysqlParam implements Param {
      * @param name Name
      * @param value Value
      */
-    public MysqlParam(final String name, final String value) {
+    public MysqlParam(final String name, final T value) {
         this.name = name;
         this.value = value;
     }
@@ -51,10 +52,10 @@ public final class MysqlParam implements Param {
     }
 
     @Override
-    public String value() throws Exception {
+    public T value() throws Exception {
         PropertyDefinitions
             .getPropertyDefinition(PropertyKey.fromValue(this.name()))
-            .parseObject(this.value, null);
+            .parseObject(String.valueOf(this.value), null);
         return this.value;
     }
 
@@ -63,7 +64,7 @@ public final class MysqlParam implements Param {
         return String.join(
             "=",
             this.name(),
-            URLEncoder.encode(this.value(), StandardCharsets.UTF_8)
+            URLEncoder.encode(String.valueOf(this.value()), StandardCharsets.UTF_8)
         );
     }
 }
