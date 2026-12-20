@@ -42,6 +42,7 @@ public interface Server<T> extends AutoCloseable {
      * Check if the server has started and has not been stopped.
      *
      * @return True if the server is alive
+     * @since 0.0.2
      */
     boolean alive();
 
