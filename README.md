@@ -18,11 +18,12 @@ SPDX-License-Identifier: MIT
 for tests. A test starts a server, gets a `javax.sql.DataSource` from it, and
 throws everything away when it ends.
 
-| Server        | Database   | Runs in                         | Needs Docker |
-|---------------|------------|---------------------------------|--------------|
-| `H2Server`    | H2         | memory, inside the JVM          | no           |
-| `MysqlServer` | MySQL      | a container (`Testcontainers`)  | yes          |
-| `PgsqlServer` | PostgreSQL | a container (`Testcontainers`)  | yes          |
+| Server         | Database   | Runs in                        | Needs Docker |
+|----------------|------------|--------------------------------|--------------|
+| `H2Server`     | H2         | memory, inside the JVM         | no           |
+| `SqliteServer` | SQLite     | memory, inside the JVM         | no           |
+| `MysqlServer`  | MySQL      | a container (`Testcontainers`) | yes          |
+| `PgsqlServer`  | PostgreSQL | a container (`Testcontainers`) | yes          |
 
 All of them implement the same interface, so the same test can run on any of
 these databases.
@@ -98,13 +99,13 @@ final class BookTest {
 
 ## API
 
-| Interface   | Represents                               | Implementations                                     |
-|-------------|------------------------------------------|-----------------------------------------------------|
-| `Server<T>` | a server that can be started and stopped | `H2Server`, `MysqlServer`, `PgsqlServer`, `Servers` |
-| `Source`    | a `DataSource` that knows its URL        | `H2Source`, `MysqlSource`, `PgsqlSource`            |
-| `Script<T>` | SQL code that initializes a database     | `SqlScript`, `EmptyScript`                          |
-| `Url`       | the JDBC URL of a database               | `H2Url`, `MemH2Url`, `MysqlUrl`, `PgsqlUrl`         |
-| `Param`     | a validated parameter of a JDBC URL      | `H2Param`, `MysqlParam`, `PgsqlParam`               |
+| Interface   | Represents                               | Implementations                                                          |
+|-------------|------------------------------------------|--------------------------------------------------------------------------|
+| `Server<T>` | a server that can be started and stopped | `H2Server`, `SqliteServer`, `MysqlServer`, `PgsqlServer`, `Servers`      |
+| `Source`    | a `DataSource` that knows its URL        | `H2Source`, `SqliteSource`, `MysqlSource`, `PgsqlSource`                 |
+| `Script<T>` | SQL code that initializes a database     | `SqlScript`, `EmptyScript`                                               |
+| `Url`       | the JDBC URL of a database               | `H2Url`, `MemH2Url`, `SqliteUrl`, `MemSqliteUrl`, `MysqlUrl`, `PgsqlUrl` |
+| `Param`     | a validated parameter of a JDBC URL      | `H2Param`, `SqliteParam`, `MysqlParam`, `PgsqlParam`                     |
 
 ### Server
 
@@ -182,6 +183,9 @@ already exists:
 ```java
 final Source memory = new H2Source("library");
 final Source file = new H2Source(new H2Url(Path.of("target/library")));
+final Source sqlite = new SqliteSource(
+    new SqliteUrl(Path.of("target/library.db"))
+);
 final Source mysql = new MysqlSource(
     "localhost", 3306, "library", "user", "secret"
 );
@@ -193,7 +197,7 @@ final Source pgsql = new PgsqlSource(
 ### Url and Param
 
 A `Url` accepts only the parameters of its own database. The name of a parameter
-is validated when the URL is used, and so is its value in MySQL and PostgreSQL:
+is validated when the URL is used, and so is its value, except in H2:
 
 ```java
 final Url pgsql = new PgsqlUrl(
@@ -217,6 +221,9 @@ Some URLs have defaults:
 - `MemH2Url` keeps the database alive between connections and creates a schema
   with the same name. Each default is replaced by a parameter with the same
   name;
+- `MemSqliteUrl` shares the database between connections. SQLite discards it
+  when the last connection is closed, so `SqliteServer` keeps one open until it
+  stops;
 - `MysqlUrl` adds `useSSL=false` and `serverTimezone=UTC`, unless one of them is
   given.
 
