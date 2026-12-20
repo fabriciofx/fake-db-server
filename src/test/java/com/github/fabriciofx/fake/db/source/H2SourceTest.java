@@ -65,7 +65,7 @@ final class H2SourceTest {
                         "pantanal",
                         new H2Param(
                             "INIT",
-                            "CREATE SCHEMA mangue;SET SCHEMA mangue"
+                            "CREATE SCHEMA IF NOT EXISTS mangue;SET SCHEMA mangue"
                         )
                     )
                 ),
