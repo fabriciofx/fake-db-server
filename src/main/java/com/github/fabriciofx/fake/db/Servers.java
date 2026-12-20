@@ -27,11 +27,20 @@ public final class Servers<T> implements Closeable {
     /**
      * Ctor.
      *
-     * @param srvs Servers
+     * @param servers Servers
      */
     @SafeVarargs
-    public Servers(final Server<T>... srvs) {
-        this.all = new ListOf<>(srvs);
+    public Servers(final Server<T>... servers) {
+        this(new ListOf<>(servers));
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param servers Servers
+     */
+    public Servers(final List<Server<T>> servers) {
+        this.all = servers;
     }
 
     /**
