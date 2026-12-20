@@ -8,6 +8,7 @@ name: check-semver-tag
     tags:
       - '*'
 permissions:
+  actions: write
   contents: read
 jobs:
   check-semver-tag:
