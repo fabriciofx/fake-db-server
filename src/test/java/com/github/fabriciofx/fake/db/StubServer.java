@@ -52,6 +52,11 @@ final class StubServer implements Server<String> {
     }
 
     @Override
+    public boolean alive() {
+        throw new UnsupportedOperationException("Stub server cannot be alive");
+    }
+
+    @Override
     public void close() {
         this.stop();
     }

@@ -13,6 +13,7 @@ import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.cactoos.Text;
 import org.cactoos.text.Sticky;
 
@@ -36,6 +37,11 @@ public final class H2Server implements Server<Source> {
     private final Script<Source> script;
 
     /**
+     * Whether the server is alive.
+     */
+    private final AtomicBoolean alive;
+
+    /**
      * Ctor.
      */
     public H2Server() {
@@ -50,11 +56,13 @@ public final class H2Server implements Server<Source> {
     public H2Server(final Script<Source> script) {
         this.database = new Sticky(new RandomName());
         this.script = script;
+        this.alive = new AtomicBoolean(false);
     }
 
     @Override
     public void start() throws Exception {
         this.script.apply(this.resource());
+        this.alive.set(true);
     }
 
     @Override
@@ -68,11 +76,17 @@ public final class H2Server implements Server<Source> {
                 shutdown.execute();
             }
         }
+        this.alive.set(false);
     }
 
     @Override
     public Source resource() throws Exception {
         return new H2Source(this.database.asString());
+    }
+
+    @Override
+    public boolean alive() {
+        return this.alive.get();
     }
 
     @Override

@@ -146,4 +146,52 @@ final class MysqlServerTest {
             ).affirm();
         }
     }
+
+    @Test
+    void isNotAliveBeforeStart() throws Exception {
+        try (Server<Source> server = new MysqlServer()) {
+            new Assertion<>(
+                "MySQL server is alive before start",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isAliveAfterStart() throws Exception {
+        try (Server<Source> server = new MysqlServer()) {
+            server.start();
+            new Assertion<>(
+                "MySQL server is not alive after start",
+                server.alive(),
+                new IsTrue()
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterStop() throws Exception {
+        try (Server<Source> server = new MysqlServer()) {
+            server.start();
+            server.stop();
+            new Assertion<>(
+                "MySQL server is alive after stop",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterClose() throws Exception {
+        final Server<Source> server = new MysqlServer();
+        server.start();
+        server.close();
+        new Assertion<>(
+            "MySQL server is alive after close",
+            server.alive(),
+            new IsEqual<>(false)
+        ).affirm();
+    }
 }

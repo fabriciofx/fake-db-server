@@ -38,6 +38,13 @@ public interface Server<T> extends AutoCloseable {
      */
     T resource() throws Exception;
 
+    /**
+     * Check if the server has started and has not been stopped.
+     *
+     * @return True if the server is alive
+     */
+    boolean alive();
+
     @Override
     void close() throws IOException;
 }

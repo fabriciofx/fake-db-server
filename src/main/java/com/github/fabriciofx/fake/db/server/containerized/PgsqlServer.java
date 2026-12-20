@@ -11,6 +11,7 @@ import com.github.fabriciofx.fake.db.script.EmptyScript;
 import com.github.fabriciofx.fake.db.source.PgsqlSource;
 import com.github.fabriciofx.fake.db.url.PgsqlUrl;
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.TextOf;
@@ -34,6 +35,11 @@ public final class PgsqlServer implements Server<Source> {
     private final Script<Source> script;
 
     /**
+     * Whether the server is alive.
+     */
+    private final AtomicBoolean alive;
+
+    /**
      * Ctor.
      */
     public PgsqlServer() {
@@ -52,17 +58,20 @@ public final class PgsqlServer implements Server<Source> {
             )
         );
         this.script = script;
+        this.alive = new AtomicBoolean(false);
     }
 
     @Override
     public void start() throws Exception {
         this.scalar.value().start();
         this.script.apply(this.resource());
+        this.alive.set(true);
     }
 
     @Override
     public void stop() throws Exception {
         this.scalar.value().stop();
+        this.alive.set(false);
     }
 
     @Override
@@ -77,7 +86,13 @@ public final class PgsqlServer implements Server<Source> {
     }
 
     @Override
+    public boolean alive() {
+        return this.alive.get();
+    }
+
+    @Override
     public void close() throws IOException {
         this.scalar.value().close();
+        this.alive.set(false);
     }
 }

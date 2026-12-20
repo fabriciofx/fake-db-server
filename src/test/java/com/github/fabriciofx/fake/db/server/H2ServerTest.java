@@ -19,7 +19,9 @@ import org.hamcrest.core.IsNot;
 import org.hamcrest.core.IsSame;
 import org.junit.jupiter.api.Test;
 import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.IsTrue;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
@@ -227,6 +229,77 @@ final class H2ServerTest {
                 "H2 server reused the source of a previous resource",
                 server.resource(),
                 new IsNot<>(new IsSame<>(server.resource()))
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveBeforeStart() throws Exception {
+        try (Server<Source> server = new H2Server()) {
+            new Assertion<>(
+                "H2 server is alive before start",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isAliveAfterStart() throws Exception {
+        try (Server<Source> server = new H2Server()) {
+            server.start();
+            new Assertion<>(
+                "H2 server is not alive after start",
+                server.alive(),
+                new IsTrue()
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterStop() throws Exception {
+        try (Server<Source> server = new H2Server()) {
+            server.start();
+            server.stop();
+            new Assertion<>(
+                "H2 server is alive after stop",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterClose() throws Exception {
+        final Server<Source> server = new H2Server();
+        server.start();
+        server.close();
+        new Assertion<>(
+            "H2 server is alive after close",
+            server.alive(),
+            new IsEqual<>(false)
+        ).affirm();
+    }
+
+    @Test
+    void isNotAliveWhenScriptFails() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new SqlScript(new TextOf("INSERT INTO inexistente VALUES ('pajé')"))
+            )
+        ) {
+            new Assertion<>(
+                "H2 server is alive after its script failed",
+                () -> {
+                    boolean alive = true;
+                    try {
+                        server.start();
+                    } catch (final SQLException ex) {
+                        alive = server.alive();
+                    }
+                    return alive;
+                },
+                new HasValue<>(false)
             ).affirm();
         }
     }

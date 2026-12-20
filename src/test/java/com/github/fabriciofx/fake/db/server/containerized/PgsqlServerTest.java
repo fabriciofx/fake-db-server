@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.llorllale.cactoos.matchers.Assertion;
 import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.IsTrue;
 import org.llorllale.cactoos.matchers.Throws;
 
 /**
@@ -183,5 +184,53 @@ final class PgsqlServerTest {
                 )
             ).affirm();
         }
+    }
+
+    @Test
+    void isNotAliveBeforeStart() throws Exception {
+        try (Server<Source> server = new PgsqlServer()) {
+            new Assertion<>(
+                "PostgreSQL server is alive before start",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isAliveAfterStart() throws Exception {
+        try (Server<Source> server = new PgsqlServer()) {
+            server.start();
+            new Assertion<>(
+                "PostgreSQL server is not alive after start",
+                server.alive(),
+                new IsTrue()
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterStop() throws Exception {
+        try (Server<Source> server = new PgsqlServer()) {
+            server.start();
+            server.stop();
+            new Assertion<>(
+                "PostgreSQL server is alive after stop",
+                server.alive(),
+                new IsEqual<>(false)
+            ).affirm();
+        }
+    }
+
+    @Test
+    void isNotAliveAfterClose() throws Exception {
+        final Server<Source> server = new PgsqlServer();
+        server.start();
+        server.close();
+        new Assertion<>(
+            "PostgreSQL server is alive after close",
+            server.alive(),
+            new IsEqual<>(false)
+        ).affirm();
     }
 }

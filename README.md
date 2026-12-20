@@ -115,6 +115,7 @@ public interface Server<T> extends AutoCloseable {
     void start() throws Exception;
     void stop() throws Exception;
     T resource() throws Exception;
+    boolean alive();
     void close() throws IOException;
 }
 ```
@@ -122,6 +123,7 @@ public interface Server<T> extends AutoCloseable {
 - `start()` starts the server and applies its script;
 - `resource()` provides a new `Source` on each call, always to the same
   database;
+- `alive()` tells whether the server has started and has not been stopped;
 - `stop()` and `close()` stop the server and discard its data.
 
 To change the database, change the server:
