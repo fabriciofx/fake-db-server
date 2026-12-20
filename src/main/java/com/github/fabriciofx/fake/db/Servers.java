@@ -40,7 +40,7 @@ public final class Servers<T> implements Closeable {
      * @param servers Servers
      */
     public Servers(final List<Server<T>> servers) {
-        this.all = servers;
+        this.all = new ListOf<>(servers);
     }
 
     /**

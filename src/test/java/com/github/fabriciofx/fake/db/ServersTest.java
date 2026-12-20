@@ -108,4 +108,19 @@ final class ServersTest {
             new IsEqual<>(new ListOf<>("Stop of açaí failed"))
         ).affirm();
     }
+
+    @Test
+    void stopsServerRemovedFromGivenList() throws Exception {
+        final List<String> events = new ArrayList<>(1);
+        final List<Server<String>> origin = new ArrayList<>(1);
+        origin.add(new StubServer("cupuaçu", () -> events.add("stopped")));
+        final Servers<String> servers = new Servers<>(origin);
+        origin.clear();
+        servers.close();
+        new Assertion<>(
+            "Servers cannot stop a server removed from the given list",
+            events,
+            new IsEqual<>(new ListOf<>("stopped"))
+        ).affirm();
+    }
 }
