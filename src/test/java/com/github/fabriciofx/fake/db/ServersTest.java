@@ -14,8 +14,10 @@ import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
 
 /**
  * Tests for {@link Servers}.
@@ -42,17 +44,17 @@ final class ServersTest {
                 )
             )
         ) {
-            Assertions.assertEquals(
-                "Tietê|Japurá",
+            new Assertion<>(
+                "Servers cannot provide the resources of started servers",
                 new Joined(
                     new TextOf("|"),
                     new Mapped<>(
                         source -> new Rows(source, "SELECT nome FROM rio"),
                         servers.resources()
                     )
-                ).asString(),
-                "Servers cannot provide the resources of started servers"
-            );
+                ),
+                new IsText("Tietê|Japurá")
+            ).affirm();
         }
     }
 
@@ -72,36 +74,38 @@ final class ServersTest {
         } catch (final IOException ex) {
             events.add("failed");
         }
-        Assertions.assertEquals(
-            new ListOf<>("stopped", "failed"),
+        new Assertion<>(
+            "Servers cannot stop the remaining servers after a failure",
             events,
-            "Servers cannot stop the remaining servers after a failure"
-        );
+            new IsEqual<>(new ListOf<>("stopped", "failed"))
+        ).affirm();
     }
 
     @Test
     void reportsEveryStopFailure() {
-        Assertions.assertEquals(
-            "Stop of açaí failed",
-            Assertions.assertThrows(
-                IOException.class,
-                new Servers<>(
-                    new StubServer(
-                        "maçã",
-                        () -> {
-                            throw new IllegalStateException("Stop of maçã failed");
-                        }
-                    ),
-                    new StubServer(
-                        "açaí",
-                        () -> {
-                            throw new IllegalStateException("Stop of açaí failed");
-                        }
-                    )
-                )::close,
-                "Servers closed silently despite failures"
-            ).getSuppressed()[0].getMessage(),
-            "Servers lost the failure of the second server"
-        );
+        final List<String> failures = new ArrayList<>(1);
+        try {
+            new Servers<>(
+                new StubServer(
+                    "maçã",
+                    () -> {
+                        throw new IllegalStateException("Stop of maçã failed");
+                    }
+                ),
+                new StubServer(
+                    "açaí",
+                    () -> {
+                        throw new IllegalStateException("Stop of açaí failed");
+                    }
+                )
+            ).close();
+        } catch (final IOException ex) {
+            failures.add(ex.getSuppressed()[0].getMessage());
+        }
+        new Assertion<>(
+            "Servers lost the failure of the second server",
+            failures,
+            new IsEqual<>(new ListOf<>("Stop of açaí failed"))
+        ).affirm();
     }
 }

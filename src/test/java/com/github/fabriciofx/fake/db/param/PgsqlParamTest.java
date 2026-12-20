@@ -4,8 +4,10 @@
  */
 package com.github.fabriciofx.fake.db.param;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link PgsqlParam}.
@@ -17,38 +19,38 @@ import org.junit.jupiter.api.Test;
 final class PgsqlParamTest {
 
     @Test
-    void joinsNameAndValue() throws Exception {
-        Assertions.assertEquals(
-            "loginTimeout=47",
-            new PgsqlParam("loginTimeout", "47").asString(),
-            "PgsqlParam cannot join its name and value"
-        );
+    void joinsNameAndValue() {
+        new Assertion<>(
+            "PgsqlParam cannot join its name and value",
+            new PgsqlParam("loginTimeout", "47"),
+            new IsText("loginTimeout=47")
+        ).affirm();
     }
 
     @Test
-    void encodesValue() throws Exception {
-        Assertions.assertEquals(
-            "ApplicationName=caf%C3%A9%26p%C3%A3o",
-            new PgsqlParam("ApplicationName", "café&pão").asString(),
-            "PgsqlParam cannot encode its value"
-        );
+    void encodesValue() {
+        new Assertion<>(
+            "PgsqlParam cannot encode its value",
+            new PgsqlParam("ApplicationName", "café&pão"),
+            new IsText("ApplicationName=caf%C3%A9%26p%C3%A3o")
+        ).affirm();
     }
 
     @Test
     void refusesUnknownName() {
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
+        new Assertion<>(
+            "PgsqlParam accepted a name unknown by PostgreSQL",
             () -> new PgsqlParam("jangada", "7").asString(),
-            "PgsqlParam accepted a name unknown by PostgreSQL"
-        );
+            new Throws<>(IllegalArgumentException.class)
+        ).affirm();
     }
 
     @Test
     void refusesValueOutOfChoices() {
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
+        new Assertion<>(
+            "PgsqlParam accepted a value out of the choices",
             () -> new PgsqlParam("sslmode", "talvez").asString(),
-            "PgsqlParam accepted a value out of the choices"
-        );
+            new Throws<>(IllegalArgumentException.class)
+        ).affirm();
     }
 }

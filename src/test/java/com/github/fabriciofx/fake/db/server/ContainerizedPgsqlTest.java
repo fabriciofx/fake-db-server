@@ -14,9 +14,12 @@ import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link ContainerizedPgsql}.
@@ -33,14 +36,14 @@ final class ContainerizedPgsqlTest {
     void answersQueryWithoutScript() throws Exception {
         try (Server<Source> server = new ContainerizedPgsql()) {
             server.start();
-            Assertions.assertEquals(
-                "açaí:391",
+            new Assertion<>(
+                "PostgreSQL server cannot answer a query",
                 new Rows(
                     server.resource(),
                     "SELECT 'açaí', 17 * 23"
-                ).asString(),
-                "PostgreSQL server cannot answer a query"
-            );
+                ),
+                new IsText("açaí:391")
+            ).affirm();
         }
     }
 
@@ -58,14 +61,14 @@ final class ContainerizedPgsqlTest {
             )
         ) {
             server.start();
-            Assertions.assertEquals(
-                "19:curió|83:sabiá",
+            new Assertion<>(
+                "PostgreSQL server cannot apply the script on start",
                 new Rows(
                     server.resource(),
                     "SELECT id, name FROM bird ORDER BY id"
-                ).asString(),
-                "PostgreSQL server cannot apply the script on start"
-            );
+                ),
+                new IsText("19:curió|83:sabiá")
+            ).affirm();
         }
     }
 
@@ -75,11 +78,11 @@ final class ContainerizedPgsqlTest {
             server.start();
             final Source source = server.resource();
             server.stop();
-            Assertions.assertThrows(
-                SQLException.class,
+            new Assertion<>(
+                "PostgreSQL server accepted a connection after stop",
                 () -> new Rows(source, "SELECT 'órfão'").asString(),
-                "PostgreSQL server accepted a connection after stop"
-            );
+                new Throws<>(SQLException.class)
+            ).affirm();
         }
     }
 
@@ -90,11 +93,11 @@ final class ContainerizedPgsqlTest {
             server.start();
             source = server.resource();
         }
-        Assertions.assertThrows(
-            SQLException.class,
+        new Assertion<>(
+            "PostgreSQL server accepted a connection after close",
             () -> new Rows(source, "SELECT 'fantasma'").asString(),
-            "PostgreSQL server accepted a connection after close"
-        );
+            new Throws<>(SQLException.class)
+        ).affirm();
     }
 
     @Test
@@ -132,18 +135,20 @@ final class ContainerizedPgsqlTest {
                     insert.execute();
                 }
             }
-            Assertions.assertEquals(
-                new Joined(
-                    "|",
-                    "1:John Wick:1980-08-15:Boulevard Street, 34:f:13456.00",
-                    "2:Adam Park:1985-07-09:Sunset Place, 14:t:12345.00"
-                ).asString(),
+            new Assertion<>(
+                "PostgreSQL server cannot read rows inserted through a connection",
                 new Rows(
                     source,
                     "SELECT * FROM employee ORDER BY id"
-                ).asString(),
-                "PostgreSQL server cannot read rows inserted through a connection"
-            );
+                ),
+                new IsText(
+                    new Joined(
+                        "|",
+                        "1:John Wick:1980-08-15:Boulevard Street, 34:f:13456.00",
+                        "2:Adam Park:1985-07-09:Sunset Place, 14:t:12345.00"
+                    )
+                )
+            ).affirm();
         }
     }
 
@@ -164,17 +169,19 @@ final class ContainerizedPgsqlTest {
             final Source first = server.resource();
             final Source second = server.resource();
             final String query = "SELECT code, weight FROM heron ORDER BY weight";
-            Assertions.assertEquals(
-                new ListOf<>(
-                    first.url().asString(),
-                    new Rows(first, query).asString()
-                ),
+            new Assertion<>(
+                "PostgreSQL server provided a different database on the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
                 ),
-                "PostgreSQL server provided a different database on the second resource"
-            );
+                new IsEqual<>(
+                    new ListOf<>(
+                        first.url().asString(),
+                        new Rows(first, query).asString()
+                    )
+                )
+            ).affirm();
         }
     }
 }

@@ -15,9 +15,10 @@ import java.nio.file.Path;
 import org.cactoos.io.InputOf;
 import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
 
 /**
  * Tests for {@link SqlScript}.
@@ -39,11 +40,11 @@ final class SqlScriptTest {
                 "INSERT INTO pet VALUES (3, 'Bidu');"
             )
         ).apply(source);
-        Assertions.assertEquals(
-            "3:Bidu|9:Xuxa",
-            new Rows(source, "SELECT id, name FROM pet ORDER BY id").asString(),
-            "SqlScript cannot execute every statement of the script"
-        );
+        new Assertion<>(
+            "SqlScript cannot execute every statement of the script",
+            new Rows(source, "SELECT id, name FROM pet ORDER BY id"),
+            new IsText("3:Bidu|9:Xuxa")
+        ).affirm();
     }
 
     @Test
@@ -60,11 +61,11 @@ final class SqlScriptTest {
                 "  VALUES ('KZP4J17', 1987);"
             )
         ).apply(source);
-        Assertions.assertEquals(
-            "KZP4J17:1987",
-            new Rows(source, "SELECT plate, made FROM car").asString(),
-            "SqlScript cannot join a statement spanning many lines"
-        );
+        new Assertion<>(
+            "SqlScript cannot join a statement spanning many lines",
+            new Rows(source, "SELECT plate, made FROM car"),
+            new IsText("KZP4J17:1987")
+        ).affirm();
     }
 
     @Test
@@ -79,11 +80,11 @@ final class SqlScriptTest {
                 "INSERT INTO tree VALUES ('ipe');"
             )
         ).apply(source);
-        Assertions.assertEquals(
-            "ipe",
-            new Rows(source, "SELECT kind FROM tree").asString(),
-            "SqlScript dont ignore lines commented with double dash"
-        );
+        new Assertion<>(
+            "SqlScript dont ignore lines commented with double dash",
+            new Rows(source, "SELECT kind FROM tree"),
+            new IsText("ipe")
+        ).affirm();
     }
 
     @Test
@@ -98,11 +99,11 @@ final class SqlScriptTest {
                 "INSERT INTO river VALUES ('Capibaribe');"
             )
         ).apply(source);
-        Assertions.assertEquals(
-            "Capibaribe",
-            new Rows(source, "SELECT name FROM river").asString(),
-            "SqlScript dont ignore lines commented with double slash"
-        );
+        new Assertion<>(
+            "SqlScript dont ignore lines commented with double slash",
+            new Rows(source, "SELECT name FROM river"),
+            new IsText("Capibaribe")
+        ).affirm();
     }
 
     @Test
@@ -119,11 +120,11 @@ final class SqlScriptTest {
                 ""
             )
         ).apply(source);
-        Assertions.assertEquals(
-            "caju",
-            new Rows(source, "SELECT name FROM fruit").asString(),
-            "SqlScript cannot apply a script with blank lines"
-        );
+        new Assertion<>(
+            "SqlScript cannot apply a script with blank lines",
+            new Rows(source, "SELECT name FROM fruit"),
+            new IsText("caju")
+        ).affirm();
     }
 
     @Test
@@ -140,22 +141,22 @@ final class SqlScriptTest {
         );
         final Source source = new H2Source("ybsiw");
         new SqlScript(new InputOf(file)).apply(source);
-        Assertions.assertEquals(
-            "Olinda",
-            new Rows(source, "SELECT name FROM city").asString(),
-            "SqlScript cannot read the script from a file"
-        );
+        new Assertion<>(
+            "SqlScript cannot read the script from a file",
+            new Rows(source, "SELECT name FROM city"),
+            new IsText("Olinda")
+        ).affirm();
     }
 
     @Test
-    void rendersSqlAsGiven() throws Exception {
-        Assertions.assertEquals(
-            "  CREATE TABLE juçara (peso INT);  -- açaí",
+    void rendersSqlAsGiven() {
+        new Assertion<>(
+            "SqlScript cannot render the SQL as given",
             new SqlScript(
                 new TextOf("  CREATE TABLE juçara (peso INT);  -- açaí")
-            ).asString(),
-            "SqlScript cannot render the SQL as given"
-        );
+            ),
+            new IsText("  CREATE TABLE juçara (peso INT);  -- açaí")
+        ).affirm();
     }
 
     @Test
@@ -171,10 +172,10 @@ final class SqlScriptTest {
         );
         script.asString();
         script.apply(source);
-        Assertions.assertEquals(
-            "maçã",
-            new Rows(source, "SELECT nome FROM pitanga").asString(),
-            "SqlScript cannot be applied after rendering an input readable only once"
-        );
+        new Assertion<>(
+            "SqlScript cannot be applied after rendering an input readable only once",
+            new Rows(source, "SELECT nome FROM pitanga"),
+            new IsText("maçã")
+        ).affirm();
     }
 }

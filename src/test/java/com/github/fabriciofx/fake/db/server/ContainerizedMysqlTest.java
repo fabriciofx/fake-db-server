@@ -13,8 +13,12 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.IsTrue;
 
 /**
  * Tests for {@link ContainerizedMysql}.
@@ -28,15 +32,17 @@ final class ContainerizedMysqlTest {
 
     @Test
     void startsAndStops() {
-        Assertions.assertDoesNotThrow(
+        new Assertion<>(
+            "MySQL server cannot start and stop",
             () -> {
                 try (Server<Source> server = new ContainerizedMysql()) {
                     server.start();
                     server.stop();
                 }
+                return true;
             },
-            "MySQL server cannot start and stop"
-        );
+            new HasValue<>(true)
+        ).affirm();
     }
 
     @Test
@@ -46,10 +52,11 @@ final class ContainerizedMysqlTest {
             final Source source = server.resource();
             try (Connection connection = source.getConnection()) {
                 try (Statement statement = connection.createStatement()) {
-                    Assertions.assertTrue(
+                    new Assertion<>(
+                        "MySQL server cannot answer a query",
                         statement.execute("SELECT 1"),
-                        "MySQL server cannot answer a query"
-                    );
+                        new IsTrue()
+                    ).affirm();
                 }
             }
         }
@@ -90,18 +97,20 @@ final class ContainerizedMysqlTest {
                     insert.execute();
                 }
             }
-            Assertions.assertEquals(
-                new Joined(
-                    "|",
-                    "1:John Wick:1980-08-15:Boulevard Street, 34:0:13456.00",
-                    "2:Adam Park:1985-07-09:Sunset Place, 14:1:12345.00"
-                ).asString(),
+            new Assertion<>(
+                "MySQL server cannot read rows inserted through a connection",
                 new Rows(
                     source,
                     "SELECT * FROM employee ORDER BY id"
-                ).asString(),
-                "MySQL server cannot read rows inserted through a connection"
-            );
+                ),
+                new IsText(
+                    new Joined(
+                        "|",
+                        "1:John Wick:1980-08-15:Boulevard Street, 34:0:13456.00",
+                        "2:Adam Park:1985-07-09:Sunset Place, 14:1:12345.00"
+                    )
+                )
+            ).affirm();
         }
     }
 
@@ -122,17 +131,19 @@ final class ContainerizedMysqlTest {
             final Source first = server.resource();
             final Source second = server.resource();
             final String query = "SELECT code, weight FROM seal ORDER BY weight";
-            Assertions.assertEquals(
-                new ListOf<>(
-                    first.url().asString(),
-                    new Rows(first, query).asString()
-                ),
+            new Assertion<>(
+                "MySQL server provided a different database on the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
                 ),
-                "MySQL server provided a different database on the second resource"
-            );
+                new IsEqual<>(
+                    new ListOf<>(
+                        first.url().asString(),
+                        new Rows(first, query).asString()
+                    )
+                )
+            ).affirm();
         }
     }
 }

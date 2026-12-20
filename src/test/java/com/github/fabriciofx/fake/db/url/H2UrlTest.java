@@ -10,9 +10,11 @@ import java.nio.file.Path;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
 
 /**
  * Tests for {@link H2Url}.
@@ -24,99 +26,109 @@ import org.junit.jupiter.api.io.TempDir;
 final class H2UrlTest {
 
     @Test
-    void buildsFileUrlFromPath(@TempDir final Path dir) throws Exception {
-        Assertions.assertEquals(
-            String.format("jdbc:h2:file:%s", dir.resolve("açude")),
-            new H2Url(dir.resolve("açude")).asString(),
-            "H2Url cannot build a file URL from a path"
-        );
+    void buildsFileUrlFromPath(@TempDir final Path dir) {
+        new Assertion<>(
+            "H2Url cannot build a file URL from a path",
+            new H2Url(dir.resolve("açude")),
+            new IsText(String.format("jdbc:h2:file:%s", dir.resolve("açude")))
+        ).affirm();
     }
 
     @Test
-    void buildsAbsoluteUrlFromRelativePath() throws Exception {
-        Assertions.assertEquals(
-            String.format(
-                "jdbc:h2:file:%s;MODE=Derby",
-                Path.of("várzea").toAbsolutePath()
-            ),
+    void buildsAbsoluteUrlFromRelativePath() {
+        new Assertion<>(
+            "H2Url cannot build an absolute URL from a relative path",
             new H2Url(
                 Path.of("várzea"),
                 new H2Param("MODE", "Derby")
-            ).asString(),
-            "H2Url cannot build an absolute URL from a relative path"
-        );
+            ),
+            new IsText(
+                String.format(
+                    "jdbc:h2:file:%s;MODE=Derby",
+                    Path.of("várzea").toAbsolutePath()
+                )
+            )
+        ).affirm();
     }
 
     @Test
-    void keepsGivenUrl() throws Exception {
-        Assertions.assertEquals(
-            "jdbc:h2:mem:brejo;MODE=MySQL",
-            new H2Url(new TextOf("jdbc:h2:mem:brejo;MODE=MySQL")).asString(),
-            "H2Url changed the given URL"
-        );
+    void keepsGivenUrl() {
+        new Assertion<>(
+            "H2Url changed the given URL",
+            new H2Url(new TextOf("jdbc:h2:mem:brejo;MODE=MySQL")),
+            new IsText("jdbc:h2:mem:brejo;MODE=MySQL")
+        ).affirm();
     }
 
     @Test
-    void appendsParams() throws Exception {
-        Assertions.assertEquals(
-            "jdbc:h2:mem:igarape;MODE=Oracle;LOCK_TIMEOUT=613",
+    void appendsParams() {
+        new Assertion<>(
+            "H2Url cannot append the given parameters",
             new H2Url(
                 new TextOf("jdbc:h2:mem:igarape"),
                 new H2Param("MODE", "Oracle"),
                 new H2Param("LOCK_TIMEOUT", "613")
-            ).asString(),
-            "H2Url cannot append the given parameters"
-        );
+            ),
+            new IsText("jdbc:h2:mem:igarape;MODE=Oracle;LOCK_TIMEOUT=613")
+        ).affirm();
     }
 
     @Test
-    void appendsIterableOfParams() throws Exception {
-        Assertions.assertEquals(
-            "jdbc:h2:mem:duna;MODE=DB2;LOCK_TIMEOUT=829",
+    void appendsIterableOfParams() {
+        new Assertion<>(
+            "H2Url cannot append an iterable of parameters",
             new H2Url(
                 new TextOf("jdbc:h2:mem:duna"),
                 new ListOf<>(
                     new H2Param("MODE", "DB2"),
                     new H2Param("LOCK_TIMEOUT", "829")
                 )
-            ).asString(),
-            "H2Url cannot append an iterable of parameters"
-        );
+            ),
+            new IsText("jdbc:h2:mem:duna;MODE=DB2;LOCK_TIMEOUT=829")
+        ).affirm();
     }
 
     @Test
     void listsGivenParams() {
-        Assertions.assertIterableEquals(
+        new Assertion<>(
+            "H2Url cannot list the given parameters",
             new ListOf<>(
-                "MODE=Derby",
-                "LOCK_TIMEOUT=947"
+                new Mapped<>(
+                    Param::asString,
+                    new H2Url(
+                        Path.of("chapada"),
+                        new H2Param("MODE", "Derby"),
+                        new H2Param("LOCK_TIMEOUT", "947")
+                    ).params()
+                )
             ),
-            new Mapped<>(
-                Param::asString,
-                new H2Url(
-                    Path.of("chapada"),
-                    new H2Param("MODE", "Derby"),
-                    new H2Param("LOCK_TIMEOUT", "947")
-                ).params()
-            ),
-            "H2Url cannot list the given parameters"
-        );
+            new IsEqual<>(
+                new ListOf<>(
+                    "MODE=Derby",
+                    "LOCK_TIMEOUT=947"
+                )
+            )
+        ).affirm();
     }
 
     @Test
     void omitsParamsOfBaseUrl() {
-        Assertions.assertIterableEquals(
+        new Assertion<>(
+            "H2Url listed a parameter written in the base URL",
             new ListOf<>(
-                "LOCK_TIMEOUT=389"
+                new Mapped<>(
+                    Param::asString,
+                    new H2Url(
+                        new TextOf("jdbc:h2:mem:falesia;MODE=MySQL"),
+                        new H2Param("LOCK_TIMEOUT", "389")
+                    ).params()
+                )
             ),
-            new Mapped<>(
-                Param::asString,
-                new H2Url(
-                    new TextOf("jdbc:h2:mem:falesia;MODE=MySQL"),
-                    new H2Param("LOCK_TIMEOUT", "389")
-                ).params()
-            ),
-            "H2Url listed a parameter written in the base URL"
-        );
+            new IsEqual<>(
+                new ListOf<>(
+                    "LOCK_TIMEOUT=389"
+                )
+            )
+        ).affirm();
     }
 }

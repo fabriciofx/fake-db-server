@@ -5,8 +5,11 @@
 package com.github.fabriciofx.fake.db.param;
 
 import org.h2.message.DbException;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link H2Param}.
@@ -18,38 +21,38 @@ import org.junit.jupiter.api.Test;
 final class H2ParamTest {
 
     @Test
-    void joinsNameAndValue() throws Exception {
-        Assertions.assertEquals(
-            "MODE=PostgreSQL",
-            new H2Param("MODE", "PostgreSQL").asString(),
-            "H2Param cannot join its name and value"
-        );
+    void joinsNameAndValue() {
+        new Assertion<>(
+            "H2Param cannot join its name and value",
+            new H2Param("MODE", "PostgreSQL"),
+            new IsText("MODE=PostgreSQL")
+        ).affirm();
     }
 
     @Test
-    void escapesSemicolonInValue() throws Exception {
-        Assertions.assertEquals(
-            "INIT=SET @a=1\\;SET @b=2",
-            new H2Param("INIT", "SET @a=1;SET @b=2").asString(),
-            "H2Param cannot escape a semicolon in its value"
-        );
+    void escapesSemicolonInValue() {
+        new Assertion<>(
+            "H2Param cannot escape a semicolon in its value",
+            new H2Param("INIT", "SET @a=1;SET @b=2"),
+            new IsText("INIT=SET @a=1\\;SET @b=2")
+        ).affirm();
     }
 
     @Test
     void acceptsCipher() throws Exception {
-        Assertions.assertEquals(
-            "CIPHER",
+        new Assertion<>(
+            "H2Param refused the cipher setting",
             new H2Param("CIPHER", "AES").name(),
-            "H2Param refused the cipher setting"
-        );
+            new IsEqual<>("CIPHER")
+        ).affirm();
     }
 
     @Test
     void refusesUnknownName() {
-        Assertions.assertThrows(
-            DbException.class,
+        new Assertion<>(
+            "H2Param accepted a name unknown by H2",
             () -> new H2Param("JANGADA", "7").asString(),
-            "H2Param accepted a name unknown by H2"
-        );
+            new Throws<>(DbException.class)
+        ).affirm();
     }
 }

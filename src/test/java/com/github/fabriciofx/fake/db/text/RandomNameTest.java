@@ -5,8 +5,12 @@
 package com.github.fabriciofx.fake.db.text;
 
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
+import org.hamcrest.core.IsNot;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.MatchesRegex;
 
 /**
  * Tests for {@link RandomName}.
@@ -19,36 +23,37 @@ final class RandomNameTest {
 
     @Test
     void buildsNameWithFiveCharacters() throws Exception {
-        Assertions.assertEquals(
-            5,
+        new Assertion<>(
+            "RandomName cannot build a name with five characters",
             new RandomName().asString().length(),
-            "RandomName cannot build a name with five characters"
-        );
+            new IsEqual<>(5)
+        ).affirm();
     }
 
     @Test
-    void buildsNameWithLowercaseLettersOnly() throws Exception {
-        Assertions.assertTrue(
-            new RandomName().asString().matches("[a-z]+"),
-            "RandomName built a name with characters other than lowercase letters"
-        );
+    void buildsNameWithLowercaseLettersOnly() {
+        new Assertion<>(
+            "RandomName built a name with characters other than lowercase letters",
+            new RandomName(),
+            new MatchesRegex("[a-z]+")
+        ).affirm();
     }
 
     @Test
     void buildsDistinctNames() throws Exception {
-        Assertions.assertNotEquals(
-            new RandomName().asString(),
-            new RandomName().asString(),
-            "RandomName built the same name twice"
-        );
+        new Assertion<>(
+            "RandomName built the same name twice",
+            new RandomName(),
+            new IsNot<>(new IsText(new RandomName().asString()))
+        ).affirm();
     }
 
     @Test
-    void usesGivenText() throws Exception {
-        Assertions.assertEquals(
-            "qz8_vbt",
-            new RandomName(new TextOf("qz8_vbt")).asString(),
-            "RandomName cannot use the given text as name"
-        );
+    void usesGivenText() {
+        new Assertion<>(
+            "RandomName cannot use the given text as name",
+            new RandomName(new TextOf("qz8_vbt")),
+            new IsText("qz8_vbt")
+        ).affirm();
     }
 }

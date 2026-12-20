@@ -6,8 +6,10 @@ package com.github.fabriciofx.fake.db.text;
 
 import com.github.fabriciofx.fake.db.source.H2Source;
 import java.sql.SQLException;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link Rows}.
@@ -20,61 +22,61 @@ final class RowsTest {
 
     @Test
     void separatesColumnsByColon() throws Exception {
-        Assertions.assertEquals(
-            "37:João:TRUE",
+        new Assertion<>(
+            "Rows cannot separate columns by a colon",
             new Rows(
                 new H2Source(new RandomName().asString()),
                 "SELECT 37, 'João', TRUE"
-            ).asString(),
-            "Rows cannot separate columns by a colon"
-        );
+            ),
+            new IsText("37:João:TRUE")
+        ).affirm();
     }
 
     @Test
     void separatesRowsByVerticalBar() throws Exception {
-        Assertions.assertEquals(
-            "pêra|açaí|maçã",
+        new Assertion<>(
+            "Rows cannot separate rows by a vertical bar",
             new Rows(
                 new H2Source(new RandomName().asString()),
                 "VALUES ('pêra'), ('açaí'), ('maçã')"
-            ).asString(),
-            "Rows cannot separate rows by a vertical bar"
-        );
+            ),
+            new IsText("pêra|açaí|maçã")
+        ).affirm();
     }
 
     @Test
     void buildsEmptyTextWhenQueryFindsNothing() throws Exception {
-        Assertions.assertEquals(
-            "",
+        new Assertion<>(
+            "Rows built a non-empty text for a query without results",
             new Rows(
                 new H2Source(new RandomName().asString()),
                 "SELECT 'ninguém' WHERE 1 = 0"
-            ).asString(),
-            "Rows built a non-empty text for a query without results"
-        );
+            ),
+            new IsText("")
+        ).affirm();
     }
 
     @Test
     void showsNullColumnAsText() throws Exception {
-        Assertions.assertEquals(
-            "São Luís:null",
+        new Assertion<>(
+            "Rows cannot show a null column as text",
             new Rows(
                 new H2Source(new RandomName().asString()),
                 "SELECT 'São Luís', NULL"
-            ).asString(),
-            "Rows cannot show a null column as text"
-        );
+            ),
+            new IsText("São Luís:null")
+        ).affirm();
     }
 
     @Test
     void failsWhenTableIsMissing() {
-        Assertions.assertThrows(
-            SQLException.class,
+        new Assertion<>(
+            "Rows accepted a query over a missing table",
             () -> new Rows(
                 new H2Source(new RandomName().asString()),
                 "SELECT côr FROM inexistente_83"
             ).asString(),
-            "Rows accepted a query over a missing table"
-        );
+            new Throws<>(SQLException.class)
+        ).affirm();
     }
 }

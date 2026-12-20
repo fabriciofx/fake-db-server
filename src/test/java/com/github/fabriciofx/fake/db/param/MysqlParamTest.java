@@ -5,8 +5,10 @@
 package com.github.fabriciofx.fake.db.param;
 
 import com.mysql.cj.exceptions.CJException;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link MysqlParam}.
@@ -18,38 +20,38 @@ import org.junit.jupiter.api.Test;
 final class MysqlParamTest {
 
     @Test
-    void joinsNameAndValue() throws Exception {
-        Assertions.assertEquals(
-            "connectTimeout=4831",
-            new MysqlParam("connectTimeout", "4831").asString(),
-            "MysqlParam cannot join its name and value"
-        );
+    void joinsNameAndValue() {
+        new Assertion<>(
+            "MysqlParam cannot join its name and value",
+            new MysqlParam("connectTimeout", "4831"),
+            new IsText("connectTimeout=4831")
+        ).affirm();
     }
 
     @Test
-    void encodesValue() throws Exception {
-        Assertions.assertEquals(
-            "sessionVariables=a%3D1%26b",
-            new MysqlParam("sessionVariables", "a=1&b").asString(),
-            "MysqlParam cannot encode its value"
-        );
+    void encodesValue() {
+        new Assertion<>(
+            "MysqlParam cannot encode its value",
+            new MysqlParam("sessionVariables", "a=1&b"),
+            new IsText("sessionVariables=a%3D1%26b")
+        ).affirm();
     }
 
     @Test
     void refusesUnknownName() {
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
+        new Assertion<>(
+            "MysqlParam accepted a name unknown by MySQL",
             () -> new MysqlParam("jangada", "7").asString(),
-            "MysqlParam accepted a name unknown by MySQL"
-        );
+            new Throws<>(IllegalArgumentException.class)
+        ).affirm();
     }
 
     @Test
     void refusesInvalidValue() {
-        Assertions.assertThrows(
-            CJException.class,
+        new Assertion<>(
+            "MysqlParam accepted a value invalid for its name",
             () -> new MysqlParam("sslMode", "talvez").asString(),
-            "MysqlParam accepted a value invalid for its name"
-        );
+            new Throws<>(CJException.class)
+        ).affirm();
     }
 }

@@ -11,9 +11,10 @@ import com.github.fabriciofx.fake.db.url.H2Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.nio.file.Path;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
 
 /**
  * Tests for {@link H2Source}.
@@ -25,21 +26,21 @@ import org.junit.jupiter.api.io.TempDir;
 final class H2SourceTest {
 
     @Test
-    void usesSchemaNamedAfterDatabase() throws Exception {
-        Assertions.assertEquals(
-            "VEREDA",
+    void usesSchemaNamedAfterDatabase() {
+        new Assertion<>(
+            "H2Source cannot use a schema named after the database",
             new Rows(
                 new H2Source("vereda"),
                 "SELECT CURRENT_SCHEMA"
-            ).asString(),
-            "H2Source cannot use a schema named after the database"
-        );
+            ),
+            new IsText("VEREDA")
+        ).affirm();
     }
 
     @Test
-    void connectsToGivenUrl() throws Exception {
-        Assertions.assertEquals(
-            "GROTA",
+    void connectsToGivenUrl() {
+        new Assertion<>(
+            "H2Source cannot connect to the given URL",
             new Rows(
                 new H2Source(
                     new H2Url(
@@ -49,15 +50,15 @@ final class H2SourceTest {
                     )
                 ),
                 "SELECT CURRENT_SCHEMA"
-            ).asString(),
-            "H2Source cannot connect to the given URL"
-        );
+            ),
+            new IsText("GROTA")
+        ).affirm();
     }
 
     @Test
-    void connectsWhenParamReplacesDefault() throws Exception {
-        Assertions.assertEquals(
-            "MANGUE",
+    void connectsWhenParamReplacesDefault() {
+        new Assertion<>(
+            "H2Source cannot connect when a parameter replaces a default",
             new Rows(
                 new H2Source(
                     new MemH2Url(
@@ -69,9 +70,9 @@ final class H2SourceTest {
                     )
                 ),
                 "SELECT CURRENT_SCHEMA"
-            ).asString(),
-            "H2Source cannot connect when a parameter replaces a default"
-        );
+            ),
+            new IsText("MANGUE")
+        ).affirm();
     }
 
     @Test
@@ -80,22 +81,22 @@ final class H2SourceTest {
         new SqlScript(
             new TextOf("CREATE TABLE peixe AS SELECT 'dourado' AS nome")
         ).apply(new H2Source(new H2Url(file)));
-        Assertions.assertEquals(
-            "dourado",
+        new Assertion<>(
+            "H2Source cannot keep data in a file between connections",
             new Rows(
                 new H2Source(new H2Url(file)),
                 "SELECT nome FROM peixe"
-            ).asString(),
-            "H2Source cannot keep data in a file between connections"
-        );
+            ),
+            new IsText("dourado")
+        ).affirm();
     }
 
     @Test
-    void usesInMemoryDatabaseByDefault() throws Exception {
-        Assertions.assertEquals(
-            new MemH2Url("chapada").asString(),
-            new H2Source("chapada").url().asString(),
-            "H2Source cannot use an in-memory database by default"
-        );
+    void usesInMemoryDatabaseByDefault() {
+        new Assertion<>(
+            "H2Source cannot use an in-memory database by default",
+            new H2Source("chapada").url(),
+            new IsText(new MemH2Url("chapada"))
+        ).affirm();
     }
 }

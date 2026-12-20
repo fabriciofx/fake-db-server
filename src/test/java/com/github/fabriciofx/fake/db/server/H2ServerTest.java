@@ -14,8 +14,13 @@ import java.sql.SQLException;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsEqual;
+import org.hamcrest.core.IsNot;
+import org.hamcrest.core.IsSame;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 
 /**
  * Tests for {@link H2Server}.
@@ -31,14 +36,14 @@ final class H2ServerTest {
     void answersQueryWithoutScript() throws Exception {
         try (Server<Source> server = new H2Server()) {
             server.start();
-            Assertions.assertEquals(
-                "cajá:437",
+            new Assertion<>(
+                "H2 server cannot answer a query",
                 new Rows(
                     server.resource(),
                     "SELECT 'cajá', 19 * 23"
-                ).asString(),
-                "H2 server cannot answer a query"
-            );
+                ),
+                new IsText("cajá:437")
+            ).affirm();
         }
     }
 
@@ -56,14 +61,14 @@ final class H2ServerTest {
             )
         ) {
             server.start();
-            Assertions.assertEquals(
-                "28:tambaquí|71:pirarucú",
+            new Assertion<>(
+                "H2 server cannot apply the script on start",
                 new Rows(
                     server.resource(),
                     "SELECT id, name FROM fish ORDER BY id"
-                ).asString(),
-                "H2 server cannot apply the script on start"
-            );
+                ),
+                new IsText("28:tambaquí|71:pirarucú")
+            ).affirm();
         }
     }
 
@@ -77,14 +82,14 @@ final class H2ServerTest {
         ) {
             first.start();
             second.start();
-            Assertions.assertThrows(
-                SQLException.class,
+            new Assertion<>(
+                "H2 server shared its database with another server",
                 () -> new Rows(
                     second.resource(),
                     "SELECT código FROM ilha"
                 ).asString(),
-                "H2 server shared its database with another server"
-            );
+                new Throws<>(SQLException.class)
+            ).affirm();
         }
     }
 
@@ -97,14 +102,14 @@ final class H2ServerTest {
         ) {
             server.start();
             server.stop();
-            Assertions.assertThrows(
-                SQLException.class,
+            new Assertion<>(
+                "H2 server kept its data after stop",
                 () -> new Rows(
                     server.resource(),
                     "SELECT altura FROM nuvem"
                 ).asString(),
-                "H2 server kept its data after stop"
-            );
+                new Throws<>(SQLException.class)
+            ).affirm();
         }
     }
 
@@ -119,11 +124,11 @@ final class H2ServerTest {
             server.start();
             source = server.resource();
         }
-        Assertions.assertThrows(
-            SQLException.class,
+        new Assertion<>(
+            "H2 server kept its data after close",
             () -> new Rows(source, "SELECT nível FROM maré").asString(),
-            "H2 server kept its data after close"
-        );
+            new Throws<>(SQLException.class)
+        ).affirm();
     }
 
     @Test
@@ -161,18 +166,20 @@ final class H2ServerTest {
                     insert.execute();
                 }
             }
-            Assertions.assertEquals(
-                new Joined(
-                    "|",
-                    "1:John Wick:1980-08-15:Boulevard Street, 34:FALSE:13456.00",
-                    "2:Adam Park:1985-07-09:Sunset Place, 14:TRUE:12345.00"
-                ).asString(),
+            new Assertion<>(
+                "H2 server cannot read rows inserted through a connection",
                 new Rows(
                     source,
                     "SELECT * FROM employee ORDER BY id"
-                ).asString(),
-                "H2 server cannot read rows inserted through a connection"
-            );
+                ),
+                new IsText(
+                    new Joined(
+                        "|",
+                        "1:John Wick:1980-08-15:Boulevard Street, 34:FALSE:13456.00",
+                        "2:Adam Park:1985-07-09:Sunset Place, 14:TRUE:12345.00"
+                    )
+                )
+            ).affirm();
         }
     }
 
@@ -193,17 +200,19 @@ final class H2ServerTest {
             final Source first = server.resource();
             final Source second = server.resource();
             final String query = "SELECT code, weight FROM otter ORDER BY weight";
-            Assertions.assertEquals(
-                new ListOf<>(
-                    first.url().asString(),
-                    new Rows(first, query).asString()
-                ),
+            new Assertion<>(
+                "H2 server provided a different database on the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
                 ),
-                "H2 server provided a different database on the second resource"
-            );
+                new IsEqual<>(
+                    new ListOf<>(
+                        first.url().asString(),
+                        new Rows(first, query).asString()
+                    )
+                )
+            ).affirm();
         }
     }
 
@@ -214,11 +223,11 @@ final class H2ServerTest {
                 new SqlScript(new TextOf("CREATE TABLE sabiá (canto INT)"))
             )
         ) {
-            Assertions.assertNotSame(
+            new Assertion<>(
+                "H2 server reused the source of a previous resource",
                 server.resource(),
-                server.resource(),
-                "H2 server reused the source of a previous resource"
-            );
+                new IsNot<>(new IsSame<>(server.resource()))
+            ).affirm();
         }
     }
 }

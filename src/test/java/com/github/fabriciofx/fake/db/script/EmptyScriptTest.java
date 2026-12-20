@@ -5,8 +5,10 @@
 package com.github.fabriciofx.fake.db.script;
 
 import com.github.fabriciofx.fake.db.source.PgsqlSource;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.HasValue;
+import org.llorllale.cactoos.matchers.IsText;
 
 /**
  * Tests for {@link EmptyScript}.
@@ -19,20 +21,24 @@ final class EmptyScriptTest {
 
     @Test
     void doesNotConnectToDataSource() {
-        Assertions.assertDoesNotThrow(
-            () -> new EmptyScript().apply(
-                new PgsqlSource("qx7-nohost.invalid", 7, "kd_wp", "zr", "u3")
-            ),
-            "EmptyScript cannot be applied without connecting to the data source"
-        );
+        new Assertion<>(
+            "EmptyScript cannot be applied without connecting to the data source",
+            () -> {
+                new EmptyScript().apply(
+                    new PgsqlSource("qx7-nohost.invalid", 7, "kd_wp", "zr", "u3")
+                );
+                return true;
+            },
+            new HasValue<>(true)
+        ).affirm();
     }
 
     @Test
-    void rendersNoSql() throws Exception {
-        Assertions.assertEquals(
-            "",
-            new EmptyScript().asString(),
-            "EmptyScript rendered some SQL"
-        );
+    void rendersNoSql() {
+        new Assertion<>(
+            "EmptyScript rendered some SQL",
+            new EmptyScript(),
+            new IsText("")
+        ).affirm();
     }
 }

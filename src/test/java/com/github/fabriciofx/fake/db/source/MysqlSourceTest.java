@@ -12,9 +12,12 @@ import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
 import org.cactoos.text.TextOf;
-import org.junit.jupiter.api.Assertions;
+import org.hamcrest.core.IsNot;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.llorllale.cactoos.matchers.Assertion;
+import org.llorllale.cactoos.matchers.IsText;
+import org.llorllale.cactoos.matchers.Throws;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -29,7 +32,7 @@ import org.testcontainers.utility.DockerImageName;
 final class MysqlSourceTest {
 
     @Test
-    void connectsToDatabaseAtHostAndPort() throws Exception {
+    void connectsToDatabaseAtHostAndPort() {
         try (
             MySQLContainer container = new MySQLContainer(
                 DockerImageName
@@ -38,8 +41,8 @@ final class MysqlSourceTest {
             ).withDatabaseName("wz_stock")
         ) {
             container.start();
-            Assertions.assertEquals(
-                "wz_stock",
+            new Assertion<>(
+                "MysqlSource cannot connect to the database at the given host and port",
                 new Rows(
                     new MysqlSource(
                         container.getHost(),
@@ -49,14 +52,14 @@ final class MysqlSourceTest {
                         container.getPassword()
                     ),
                     "SELECT DATABASE()"
-                ).asString(),
-                "MysqlSource cannot connect to the database at the given host and port"
-            );
+                ),
+                new IsText("wz_stock")
+            ).affirm();
         }
     }
 
     @Test
-    void keepsParametersOfGivenUrl() throws Exception {
+    void keepsParametersOfGivenUrl() {
         try (
             MySQLContainer container = new MySQLContainer(
                 DockerImageName
@@ -65,8 +68,8 @@ final class MysqlSourceTest {
             ).withUrlParam("sessionVariables", "wait_timeout=4327")
         ) {
             container.start();
-            Assertions.assertEquals(
-                "4327",
+            new Assertion<>(
+                "MysqlSource cannot keep the parameters of the given URL",
                 new Rows(
                     new MysqlSource(
                         new MysqlUrl(
@@ -76,9 +79,9 @@ final class MysqlSourceTest {
                         container.getPassword()
                     ),
                     "SELECT @@SESSION.wait_timeout"
-                ).asString(),
-                "MysqlSource cannot keep the parameters of the given URL"
-            );
+                ),
+                new IsText("4327")
+            ).affirm();
         }
     }
 
@@ -86,19 +89,19 @@ final class MysqlSourceTest {
     void connectsWithoutSsl() throws Exception {
         try (Server<Source> server = new ContainerizedMysql()) {
             server.start();
-            Assertions.assertEquals(
-                "Ssl_cipher:",
+            new Assertion<>(
+                "MysqlSource encrypted the connection with SSL",
                 new Rows(
                     server.resource(),
                     "SHOW SESSION STATUS LIKE 'Ssl_cipher'"
-                ).asString(),
-                "MysqlSource encrypted the connection with SSL"
-            );
+                ),
+                new IsText("Ssl_cipher:")
+            ).affirm();
         }
     }
 
     @Test
-    void connectsWithSslWhenGivenUrlEnablesIt() throws Exception {
+    void connectsWithSslWhenGivenUrlEnablesIt() {
         try (
             MySQLContainer container = new MySQLContainer(
                 DockerImageName
@@ -107,8 +110,8 @@ final class MysqlSourceTest {
             ).withUrlParam("useSSL", "true")
         ) {
             container.start();
-            Assertions.assertNotEquals(
-                "Ssl_cipher:",
+            new Assertion<>(
+                "MysqlSource ignored the SSL enabled by the given URL",
                 new Rows(
                     new MysqlSource(
                         new MysqlUrl(
@@ -118,9 +121,9 @@ final class MysqlSourceTest {
                         container.getPassword()
                     ),
                     "SHOW SESSION STATUS LIKE 'Ssl_cipher'"
-                ).asString(),
-                "MysqlSource ignored the SSL enabled by the given URL"
-            );
+                ),
+                new IsNot<>(new IsText("Ssl_cipher:"))
+            ).affirm();
         }
     }
 
@@ -129,20 +132,20 @@ final class MysqlSourceTest {
         try (Server<Source> server = new ContainerizedMysql()) {
             server.start();
             final Source source = server.resource();
-            Assertions.assertThrows(
-                SQLException.class,
-                () -> source.getConnection("joão", "s3nh@-errada").close(),
-                "MysqlSource accepted a connection with unknown credentials"
-            );
+            new Assertion<>(
+                "MysqlSource accepted a connection with unknown credentials",
+                () -> source.getConnection("joão", "s3nh@-errada"),
+                new Throws<>(SQLException.class)
+            ).affirm();
         }
     }
 
     @Test
-    void usesLocalhostAndStandardPortByDefault() throws Exception {
-        Assertions.assertEquals(
-            "jdbc:mysql://localhost:3306/xp_library?useSSL=false&serverTimezone=UTC",
-            new MysqlSource("xp_library", "caio", "b6Rn").url().asString(),
-            "MysqlSource cannot use localhost and the standard port by default"
-        );
+    void usesLocalhostAndStandardPortByDefault() {
+        new Assertion<>(
+            "MysqlSource cannot use localhost and the standard port by default",
+            new MysqlSource("xp_library", "caio", "b6Rn").url(),
+            new IsText("jdbc:mysql://localhost:3306/xp_library?useSSL=false&serverTimezone=UTC")
+        ).affirm();
     }
 }
