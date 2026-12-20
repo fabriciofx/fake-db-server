@@ -134,6 +134,16 @@ try (Server<Source> server = new PgsqlServer()) {
 }
 ```
 
+`H2Server` and `SqliteServer` create their database with a random name, unless
+one is given:
+
+```java
+new H2Server(
+    new TextOf("library"),
+    new SqlScript(new ResourceOf("schema.sql"))
+);
+```
+
 ### Script
 
 `SqlScript` accepts the SQL code as a `Text` or an `Input`, both from
@@ -194,6 +204,19 @@ final Source pgsql = new PgsqlSource(
 );
 ```
 
+Each of these arguments can also be given as a `Text`, which is read only when
+the URL is built or a connection is opened:
+
+```java
+final Source pgsql = new PgsqlSource(
+    new TextOf("localhost"),
+    5432,
+    new TextOf("library"),
+    new TextOf("user"),
+    new TextOf("secret")
+);
+```
+
 ### Url and Param
 
 A `Url` accepts only the parameters of its own database. The value of a
@@ -217,6 +240,9 @@ It builds this URL:
 ```text
 jdbc:postgresql://localhost:5432/library?sslmode=disable&loginTimeout=10
 ```
+
+The name of the database can also be given as a `Text` to `PgsqlUrl`,
+`MemH2Url` and `MemSqliteUrl`.
 
 Some URLs have defaults:
 
