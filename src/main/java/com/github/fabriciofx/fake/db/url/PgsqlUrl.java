@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.param.PgsqlParam;
 import org.cactoos.Text;
 import org.cactoos.iterable.IterableOf;
 import org.cactoos.text.FormattedText;
@@ -35,7 +36,7 @@ public final class PgsqlUrl implements Url {
         final String hostname,
         final int port,
         final String database,
-        final Param... params
+        final PgsqlParam... params
     ) {
         this(hostname, port, database, new IterableOf<>(params));
     }
@@ -52,7 +53,7 @@ public final class PgsqlUrl implements Url {
         final String hostname,
         final int port,
         final String database,
-        final Iterable<Param> params
+        final Iterable<PgsqlParam> params
     ) {
         this(
             new FormattedText(
@@ -71,7 +72,7 @@ public final class PgsqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text base, final Param... params) {
+    public PgsqlUrl(final Text base, final PgsqlParam... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -81,7 +82,7 @@ public final class PgsqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text base, final Iterable<Param> params) {
+    public PgsqlUrl(final Text base, final Iterable<PgsqlParam> params) {
         this.url = new JdbcUrl(base, "?", "&", params);
     }
 

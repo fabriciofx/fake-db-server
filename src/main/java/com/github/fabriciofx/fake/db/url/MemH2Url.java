@@ -34,7 +34,7 @@ public final class MemH2Url implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String database, final Param... params) {
+    public MemH2Url(final String database, final H2Param... params) {
         this(database, new IterableOf<>(params));
     }
 
@@ -44,7 +44,7 @@ public final class MemH2Url implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String database, final Iterable<Param> params) {
+    public MemH2Url(final String database, final Iterable<H2Param> params) {
         this(
             new JdbcUrl(
                 new FormattedText("jdbc:h2:mem:%s", database),

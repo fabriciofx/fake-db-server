@@ -7,6 +7,7 @@ package com.github.fabriciofx.fake.db.url;
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
 import org.cactoos.Text;
+import org.cactoos.iterable.Mapped;
 
 /**
  * JDBC URL.
@@ -50,12 +51,12 @@ public final class JdbcUrl implements Url {
         final Text base,
         final String opening,
         final String separator,
-        final Iterable<Param> params
+        final Iterable<? extends Param> params
     ) {
         this.base = base;
         this.opening = opening;
         this.separator = separator;
-        this.params = params;
+        this.params = new Mapped<>(param -> param, params);
     }
 
     @Override

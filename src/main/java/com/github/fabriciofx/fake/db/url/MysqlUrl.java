@@ -33,7 +33,7 @@ public final class MysqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text base, final Param... params) {
+    public MysqlUrl(final Text base, final MysqlParam... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -43,7 +43,7 @@ public final class MysqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text base, final Iterable<Param> params) {
+    public MysqlUrl(final Text base, final Iterable<MysqlParam> params) {
         this.url = new JdbcUrl(
             base,
             "?",

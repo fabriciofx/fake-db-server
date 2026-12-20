@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.param.H2Param;
 import java.nio.file.Path;
 import org.cactoos.Text;
 import org.cactoos.iterable.IterableOf;
@@ -32,7 +33,7 @@ public final class H2Url implements Url {
      * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final Path file, final Param... params) {
+    public H2Url(final Path file, final H2Param... params) {
         this(file, new IterableOf<>(params));
     }
 
@@ -42,7 +43,7 @@ public final class H2Url implements Url {
      * @param file Path of the database file, without the H2 extension
      * @param params Parameters
      */
-    public H2Url(final Path file, final Iterable<Param> params) {
+    public H2Url(final Path file, final Iterable<H2Param> params) {
         this(
             new FormattedText("jdbc:h2:file:%s", file.toAbsolutePath()),
             params
@@ -55,7 +56,7 @@ public final class H2Url implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text base, final Param... params) {
+    public H2Url(final Text base, final H2Param... params) {
         this(base, new IterableOf<>(params));
     }
 
@@ -65,7 +66,7 @@ public final class H2Url implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text base, final Iterable<Param> params) {
+    public H2Url(final Text base, final Iterable<H2Param> params) {
         this.url = new JdbcUrl(base, ";", ";", params);
     }
 
