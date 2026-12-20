@@ -152,8 +152,8 @@ Lines that start with `--` or `//` are ignored. Statements are split at every
 
 ### Servers
 
-`Servers` starts all its servers when the resources are requested and stops
-them all when it is closed, even if one of them fails to stop:
+`Servers` starts all its servers when the resources are requested for the first
+time and stops them all when it is closed, even if one of them fails to stop:
 
 ```java
 final Script<Source> script = new SqlScript(
@@ -171,8 +171,6 @@ try (
     }
 }
 ```
-
-Call `resources()` only once, because each call starts the servers again.
 
 ### Source
 

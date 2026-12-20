@@ -123,4 +123,30 @@ final class ServersTest {
             new IsEqual<>(new ListOf<>("stopped"))
         ).affirm();
     }
+
+    @Test
+    void startsServersOnlyOnce() throws Exception {
+        try (
+            Servers<Source> servers = new Servers<>(
+                new H2Server(
+                    new SqlScript(
+                        new TextOf("CREATE TABLE lago AS SELECT 'Paranoá' AS nome")
+                    )
+                )
+            )
+        ) {
+            servers.resources();
+            new Assertion<>(
+                "Servers cannot provide the resources twice",
+                new Joined(
+                    new TextOf("|"),
+                    new Mapped<>(
+                        source -> new Rows(source, "SELECT nome FROM lago"),
+                        servers.resources()
+                    )
+                ),
+                new IsText("Paranoá")
+            ).affirm();
+        }
+    }
 }
