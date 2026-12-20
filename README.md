@@ -241,8 +241,18 @@ It builds this URL:
 jdbc:postgresql://localhost:5432/library?sslmode=disable&loginTimeout=10
 ```
 
-The name of the database can also be given as a `Text` to `PgsqlUrl`,
-`MemH2Url` and `MemSqliteUrl`.
+`MysqlUrl` is built in the same way. Both of them also take the hostname and
+the name of the database as a `Text`, as do `MemH2Url` and `MemSqliteUrl` with
+the name of the database:
+
+```java
+final Url mysql = new MysqlUrl(
+    new TextOf("localhost"),
+    3306,
+    new TextOf("library"),
+    new MysqlParam<>("connectTimeout", 5000)
+);
+```
 
 Some URLs have defaults:
 
