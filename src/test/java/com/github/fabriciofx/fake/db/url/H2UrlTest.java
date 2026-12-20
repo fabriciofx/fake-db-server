@@ -4,8 +4,10 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.H2Param;
 import java.nio.file.Path;
+import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
@@ -79,6 +81,42 @@ final class H2UrlTest {
                 )
             ).asString(),
             "H2Url cannot append an iterable of parameters"
+        );
+    }
+
+    @Test
+    void listsGivenParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "MODE=Derby",
+                "LOCK_TIMEOUT=947"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new H2Url(
+                    Path.of("chapada"),
+                    new H2Param("MODE", "Derby"),
+                    new H2Param("LOCK_TIMEOUT", "947")
+                ).params()
+            ),
+            "H2Url cannot list the given parameters"
+        );
+    }
+
+    @Test
+    void omitsParamsOfBaseUrl() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "LOCK_TIMEOUT=389"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new H2Url(
+                    new TextOf("jdbc:h2:mem:falesia;MODE=MySQL"),
+                    new H2Param("LOCK_TIMEOUT", "389")
+                ).params()
+            ),
+            "H2Url listed a parameter written in the base URL"
         );
     }
 }

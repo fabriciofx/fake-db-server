@@ -6,10 +6,12 @@ package com.github.fabriciofx.fake.db.url;
 
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
+import com.github.fabriciofx.fake.db.param.MysqlParam;
 import java.util.regex.Pattern;
 import org.cactoos.Text;
+import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
-import org.cactoos.scalar.Ternary;
+import org.cactoos.iterable.Joined;
 
 /**
  * MySQL JDBC URL with default SSL and time zone parameters.
@@ -21,44 +23,54 @@ import org.cactoos.scalar.Ternary;
 public final class MysqlUrl implements Url {
 
     /**
-     * Origin URL.
+     * JDBC URL.
      */
-    private final Text origin;
+    private final Url url;
 
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text origin, final Param... params) {
-        this(origin, new IterableOf<>(params));
+    public MysqlUrl(final Text base, final Param... params) {
+        this(base, new IterableOf<>(params));
     }
 
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text origin, final Iterable<Param> params) {
-        this.origin = new UrlWithParams(origin, "?", "&", params);
+    public MysqlUrl(final Text base, final Iterable<Param> params) {
+        this.url = new JdbcUrl(
+            base,
+            "?",
+            "&",
+            new Joined<Param>(
+                params,
+                new Filtered<>(
+                    preset -> !Pattern
+                        .compile("[?&](useSSL|serverTimezone)=")
+                        .matcher(new JdbcUrl(base, "?", "&", params).asString())
+                        .find(),
+                    new IterableOf<Param>(
+                        new MysqlParam("useSSL", "false"),
+                        new MysqlParam("serverTimezone", "UTC")
+                    )
+                )
+            )
+        );
+    }
+
+    @Override
+    public Iterable<Param> params() {
+        return this.url.params();
     }
 
     @Override
     public String asString() throws Exception {
-        final String address = this.origin.asString();
-        final StringBuilder url = new StringBuilder(address);
-        if (
-            !Pattern
-                .compile("[?&](useSSL|serverTimezone)=")
-                .matcher(address)
-                .find()
-        ) {
-            url.append(
-                new Ternary<>(address.contains("?"), "&", "?").value()
-            ).append("useSSL=false&serverTimezone=UTC");
-        }
-        return url.toString();
+        return this.url.asString();
     }
 }

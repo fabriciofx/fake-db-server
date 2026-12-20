@@ -13,6 +13,15 @@ import org.cactoos.Text;
  *
  * @since 0.0.3
  */
-@FunctionalInterface
 public interface Url extends Text {
+
+    /**
+     * Parameters of the URL.
+     *
+     * <p>Those already written in the text of the base URL are not
+     * included.</p>
+     *
+     * @return The parameters
+     */
+    Iterable<Param> params();
 }

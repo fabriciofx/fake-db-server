@@ -9,19 +9,19 @@ import com.github.fabriciofx.fake.db.Url;
 import org.cactoos.Text;
 
 /**
- * URL followed by parameters.
+ * JDBC URL.
  *
  * <p>The opening goes before the first parameter of the URL and the separator
  * goes before each of the others.</p>
  *
  * @since 0.0.3
  */
-final class UrlWithParams implements Url {
+public final class JdbcUrl implements Url {
 
     /**
-     * Origin URL.
+     * Base URL.
      */
-    private final Text origin;
+    private final Text base;
 
     /**
      * Opening of the parameters.
@@ -41,34 +41,39 @@ final class UrlWithParams implements Url {
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param opening Opening of the parameters
      * @param separator Separator of the parameters
      * @param params Parameters
      */
-    UrlWithParams(
-        final Text origin,
+    public JdbcUrl(
+        final Text base,
         final String opening,
         final String separator,
         final Iterable<Param> params
     ) {
-        this.origin = origin;
+        this.base = base;
         this.opening = opening;
         this.separator = separator;
         this.params = params;
     }
 
     @Override
+    public Iterable<Param> params() {
+        return this.params;
+    }
+
+    @Override
     public String asString() throws Exception {
-        final StringBuilder url = new StringBuilder(this.origin.asString());
+        final StringBuilder builder = new StringBuilder(this.base.asString());
         for (final Param param : this.params) {
-            if (url.indexOf(this.opening) < 0) {
-                url.append(this.opening);
+            if (builder.indexOf(this.opening) < 0) {
+                builder.append(this.opening);
             } else {
-                url.append(this.separator);
+                builder.append(this.separator);
             }
-            url.append(param.asString());
+            builder.append(param.asString());
         }
-        return url.toString();
+        return builder.toString();
     }
 }

@@ -4,7 +4,10 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.H2Param;
+import org.cactoos.iterable.Mapped;
+import org.cactoos.list.ListOf;
 import org.cactoos.text.Joined;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -74,6 +77,37 @@ final class MemH2UrlTest {
             ).asString(),
             new MemH2Url("cerrado", new H2Param("db_close_delay", "23")).asString(),
             "MemH2Url kept a default given in lower case"
+        );
+    }
+
+    @Test
+    void listsDefaultsBeforeGivenParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "DB_CLOSE_DELAY=-1",
+                "INIT=CREATE SCHEMA IF NOT EXISTS mangue\\;SET SCHEMA mangue",
+                "MODE=Oracle"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new MemH2Url("mangue", new H2Param("MODE", "Oracle")).params()
+            ),
+            "MemH2Url cannot list the defaults and the given parameters"
+        );
+    }
+
+    @Test
+    void omitsReplacedDefaultFromParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "DB_CLOSE_DELAY=-1",
+                "INIT=SET @k=71"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new MemH2Url("pampa", new H2Param("INIT", "SET @k=71")).params()
+            ),
+            "MemH2Url listed a default that was replaced"
         );
     }
 }

@@ -19,25 +19,25 @@ import org.cactoos.text.FormattedText;
 public final class PgsqlUrl implements Url {
 
     /**
-     * Origin URL.
+     * JDBC URL.
      */
-    private final Text origin;
+    private final Url url;
 
     /**
      * Ctor.
      *
      * @param hostname Server hostname or IPv4 Address
      * @param port Server port
-     * @param dbname Database name
+     * @param database Database name
      * @param params Parameters
      */
     public PgsqlUrl(
         final String hostname,
         final int port,
-        final String dbname,
+        final String database,
         final Param... params
     ) {
-        this(hostname, port, dbname, new IterableOf<>(params));
+        this(hostname, port, database, new IterableOf<>(params));
     }
 
     /**
@@ -45,13 +45,13 @@ public final class PgsqlUrl implements Url {
      *
      * @param hostname Server hostname or IPv4 Address
      * @param port Server port
-     * @param dbname Database name
+     * @param database Database name
      * @param params Parameters
      */
     public PgsqlUrl(
         final String hostname,
         final int port,
-        final String dbname,
+        final String database,
         final Iterable<Param> params
     ) {
         this(
@@ -59,7 +59,7 @@ public final class PgsqlUrl implements Url {
                 "jdbc:postgresql://%s:%d/%s",
                 hostname,
                 port,
-                dbname
+                database
             ),
             params
         );
@@ -68,25 +68,30 @@ public final class PgsqlUrl implements Url {
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text origin, final Param... params) {
-        this(origin, new IterableOf<>(params));
+    public PgsqlUrl(final Text base, final Param... params) {
+        this(base, new IterableOf<>(params));
     }
 
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text origin, final Iterable<Param> params) {
-        this.origin = new UrlWithParams(origin, "?", "&", params);
+    public PgsqlUrl(final Text base, final Iterable<Param> params) {
+        this.url = new JdbcUrl(base, "?", "&", params);
+    }
+
+    @Override
+    public Iterable<Param> params() {
+        return this.url.params();
     }
 
     @Override
     public String asString() throws Exception {
-        return this.origin.asString();
+        return this.url.asString();
     }
 }

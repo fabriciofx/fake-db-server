@@ -30,50 +30,50 @@ public final class PgsqlSource implements Source {
     private final Url url;
 
     /**
-     * Origin DataSource.
+     * Scalar.
      */
-    private final Unchecked<PGSimpleDataSource> origin;
+    private final Unchecked<PGSimpleDataSource> scalar;
 
     /**
-     * Default username.
+     * The username.
      */
-    private final String uname;
+    private final String username;
 
     /**
-     * Default password.
+     * The user password.
      */
-    private final String pass;
+    private final String password;
 
     /**
      * Ctor.
      *
-     * @param dbname Database name
+     * @param database Database name
      * @param username Default username
      * @param password Default password
      */
     public PgsqlSource(
-        final String dbname,
+        final String database,
         final String username,
         final String password
     ) {
-        this("localhost", dbname, username, password);
+        this("localhost", database, username, password);
     }
 
     /**
      * Ctor.
      *
      * @param hostname Server hostname or IPv4 Address
-     * @param dbname Database name
+     * @param database Database name
      * @param username Default username
      * @param password Default password
      */
     public PgsqlSource(
         final String hostname,
-        final String dbname,
+        final String database,
         final String username,
         final String password
     ) {
-        this(hostname, 5432, dbname, username, password);
+        this(hostname, 5432, database, username, password);
     }
 
     /**
@@ -81,19 +81,19 @@ public final class PgsqlSource implements Source {
      *
      * @param hostname Server hostname or IPv4 Address
      * @param port Server port
-     * @param dbname Database name
+     * @param database Database name
      * @param username Default username
      * @param password Default password
      */
     public PgsqlSource(
         final String hostname,
         final int port,
-        final String dbname,
+        final String database,
         final String username,
         final String password
     ) {
         this(
-            new PgsqlUrl(hostname, port, dbname),
+            new PgsqlUrl(hostname, port, database),
             username,
             password
         );
@@ -111,8 +111,7 @@ public final class PgsqlSource implements Source {
         final String username,
         final String password
     ) {
-        this.url = url;
-        this.origin = new Unchecked<>(
+        this.scalar = new Unchecked<>(
             new Solid<>(
                 () -> {
                     final PGSimpleDataSource pds = new PGSimpleDataSource();
@@ -121,8 +120,9 @@ public final class PgsqlSource implements Source {
                 }
             )
         );
-        this.uname = username;
-        this.pass = password;
+        this.url = url;
+        this.username = username;
+        this.password = password;
     }
 
     @Override
@@ -132,49 +132,49 @@ public final class PgsqlSource implements Source {
 
     @Override
     public Connection getConnection() throws SQLException {
-        return this.origin.value().getConnection(this.uname, this.pass);
+        return this.scalar.value().getConnection(this.username, this.password);
     }
 
     @Override
     public Connection getConnection(
-        final String username,
-        final String password
+        final String user,
+        final String pass
     ) throws SQLException {
-        return this.origin.value().getConnection(username, password);
+        return this.scalar.value().getConnection(user, pass);
     }
 
     @Override
     public PrintWriter getLogWriter() {
-        return this.origin.value().getLogWriter();
+        return this.scalar.value().getLogWriter();
     }
 
     @Override
     public void setLogWriter(final PrintWriter writer) throws SQLException {
-        this.origin.value().setLogWriter(writer);
+        this.scalar.value().setLogWriter(writer);
     }
 
     @Override
     public void setLoginTimeout(final int seconds) throws SQLException {
-        this.origin.value().setLoginTimeout(seconds);
+        this.scalar.value().setLoginTimeout(seconds);
     }
 
     @Override
     public int getLoginTimeout() {
-        return this.origin.value().getLoginTimeout();
+        return this.scalar.value().getLoginTimeout();
     }
 
     @Override
     public Logger getParentLogger() throws SQLFeatureNotSupportedException {
-        return this.origin.value().getParentLogger();
+        return this.scalar.value().getParentLogger();
     }
 
     @Override
     public <T> T unwrap(final Class<T> iface) throws SQLException {
-        return this.origin.value().unwrap(iface);
+        return this.scalar.value().unwrap(iface);
     }
 
     @Override
     public boolean isWrapperFor(final Class<?> iface) throws SQLException {
-        return this.origin.value().isWrapperFor(iface);
+        return this.scalar.value().isWrapperFor(iface);
     }
 }

@@ -36,10 +36,10 @@ public final class H2Source implements Source {
     /**
      * Public ctor.
      *
-     * @param dbname DB name
+     * @param database Database name
      */
-    public H2Source(final String dbname) {
-        this(new MemH2Url(dbname));
+    public H2Source(final String database) {
+        this(new MemH2Url(database));
     }
 
     /**
@@ -54,21 +54,21 @@ public final class H2Source implements Source {
     /**
      * Public ctor.
      *
-     * @param drvr H2 Driver
-     * @param dbname DB name
+     * @param driver H2 Driver
+     * @param database DB name
      */
-    public H2Source(final Driver drvr, final String dbname) {
-        this(drvr, new MemH2Url(dbname));
+    public H2Source(final Driver driver, final String database) {
+        this(driver, new MemH2Url(database));
     }
 
     /**
      * Public ctor.
      *
-     * @param drvr H2 Driver
+     * @param driver H2 Driver
      * @param url JDBC URL
      */
-    public H2Source(final Driver drvr, final Url url) {
-        this.driver = drvr;
+    public H2Source(final Driver driver, final Url url) {
+        this.driver = driver;
         this.url = url;
     }
 
@@ -90,12 +90,12 @@ public final class H2Source implements Source {
         final String username,
         final String password
     ) throws SQLException {
-        final Properties props = new Properties();
-        props.put("user", username);
-        props.put("password", password);
+        final Properties properties = new Properties();
+        properties.put("user", username);
+        properties.put("password", password);
         return this.driver.connect(
             new UncheckedText(this.url).asString(),
-            props
+            properties
         );
     }
 

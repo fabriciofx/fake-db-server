@@ -4,7 +4,9 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.MysqlParam;
+import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
@@ -99,6 +101,59 @@ final class MysqlUrlTest {
                 )
             ).asString(),
             "MysqlUrl cannot append an iterable of parameters"
+        );
+    }
+
+    @Test
+    void listsGivenParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "useSSL=true",
+                "connectTimeout=557"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new MysqlUrl(
+                    new TextOf("jdbc:mysql://vm6:4519/engenho"),
+                    new MysqlParam("useSSL", "true"),
+                    new MysqlParam("connectTimeout", "557")
+                ).params()
+            ),
+            "MysqlUrl cannot list the given parameters"
+        );
+    }
+
+    @Test
+    void listsDefaultsAfterGivenParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "connectTimeout=859",
+                "useSSL=false",
+                "serverTimezone=UTC"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new MysqlUrl(
+                    new TextOf("jdbc:mysql://vm1:5309/sertao"),
+                    new MysqlParam("connectTimeout", "859")
+                ).params()
+            ),
+            "MysqlUrl cannot list the defaults after the given parameters"
+        );
+    }
+
+    @Test
+    void omitsDefaultsConfiguredInBaseUrl() {
+        Assertions.assertIterableEquals(
+            new ListOf<>("connectTimeout=271"),
+            new Mapped<>(
+                Param::asString,
+                new MysqlUrl(
+                    new TextOf("jdbc:mysql://vm5:4637/garoa?useSSL=true"),
+                    new MysqlParam("connectTimeout", "271")
+                ).params()
+            ),
+            "MysqlUrl listed the defaults though the base URL configures SSL"
         );
     }
 }

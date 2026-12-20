@@ -7,7 +7,6 @@ package com.github.fabriciofx.fake.db.url;
 import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.Url;
 import com.github.fabriciofx.fake.db.param.H2Param;
-import org.cactoos.Text;
 import org.cactoos.iterable.Filtered;
 import org.cactoos.iterable.IterableOf;
 import org.cactoos.iterable.Joined;
@@ -25,30 +24,30 @@ import org.cactoos.text.FormattedText;
 public final class MemH2Url implements Url {
 
     /**
-     * Origin URL.
+     * JDBC URL.
      */
-    private final Text origin;
+    private final Url url;
 
     /**
      * Ctor.
      *
-     * @param dbname Database name
+     * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String dbname, final Param... params) {
-        this(dbname, new IterableOf<>(params));
+    public MemH2Url(final String database, final Param... params) {
+        this(database, new IterableOf<>(params));
     }
 
     /**
      * Ctor.
      *
-     * @param dbname Database name
+     * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String dbname, final Iterable<Param> params) {
+    public MemH2Url(final String database, final Iterable<Param> params) {
         this(
-            new UrlWithParams(
-                new FormattedText("jdbc:h2:mem:%s", dbname),
+            new JdbcUrl(
+                new FormattedText("jdbc:h2:mem:%s", database),
                 ";",
                 ";",
                 new Joined<Param>(
@@ -63,8 +62,8 @@ public final class MemH2Url implements Url {
                                 "INIT",
                                 String.format(
                                     "CREATE SCHEMA IF NOT EXISTS %s;SET SCHEMA %s",
-                                    dbname,
-                                    dbname
+                                    database,
+                                    database
                                 )
                             )
                         )
@@ -78,14 +77,19 @@ public final class MemH2Url implements Url {
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param url JDBC URL
      */
-    private MemH2Url(final Text origin) {
-        this.origin = origin;
+    private MemH2Url(final Url url) {
+        this.url = url;
+    }
+
+    @Override
+    public Iterable<Param> params() {
+        return this.url.params();
     }
 
     @Override
     public String asString() throws Exception {
-        return this.origin.asString();
+        return this.url.asString();
     }
 }

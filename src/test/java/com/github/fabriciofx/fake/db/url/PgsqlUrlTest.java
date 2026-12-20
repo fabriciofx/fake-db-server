@@ -4,7 +4,9 @@
  */
 package com.github.fabriciofx.fake.db.url;
 
+import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.PgsqlParam;
+import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Assertions;
@@ -76,6 +78,25 @@ final class PgsqlUrlTest {
                 new PgsqlParam("loginTimeout", "37")
             ).asString(),
             "PgsqlUrl cannot append a parameter after the existing ones"
+        );
+    }
+
+    @Test
+    void listsGivenParams() {
+        Assertions.assertIterableEquals(
+            new ListOf<>(
+                "sslmode=prefer",
+                "loginTimeout=41"
+            ),
+            new Mapped<>(
+                Param::asString,
+                new PgsqlUrl(
+                    "vm2", 6029, "outeiro",
+                    new PgsqlParam("sslmode", "prefer"),
+                    new PgsqlParam("loginTimeout", "41")
+                ).params()
+            ),
+            "PgsqlUrl cannot list the given parameters"
         );
     }
 }

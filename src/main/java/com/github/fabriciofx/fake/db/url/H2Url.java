@@ -22,9 +22,9 @@ import org.cactoos.text.FormattedText;
 public final class H2Url implements Url {
 
     /**
-     * Origin URL.
+     * JDBC URL.
      */
-    private final Text origin;
+    private final Url url;
 
     /**
      * Ctor.
@@ -52,25 +52,30 @@ public final class H2Url implements Url {
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text origin, final Param... params) {
-        this(origin, new IterableOf<>(params));
+    public H2Url(final Text base, final Param... params) {
+        this(base, new IterableOf<>(params));
     }
 
     /**
      * Ctor.
      *
-     * @param origin Origin URL
+     * @param base Base URL
      * @param params Parameters
      */
-    public H2Url(final Text origin, final Iterable<Param> params) {
-        this.origin = new UrlWithParams(origin, ";", ";", params);
+    public H2Url(final Text base, final Iterable<Param> params) {
+        this.url = new JdbcUrl(base, ";", ";", params);
+    }
+
+    @Override
+    public Iterable<Param> params() {
+        return this.url.params();
     }
 
     @Override
     public String asString() throws Exception {
-        return this.origin.asString();
+        return this.url.asString();
     }
 }
