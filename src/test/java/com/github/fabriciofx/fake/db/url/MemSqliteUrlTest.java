@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.SqliteParam;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
@@ -43,7 +44,13 @@ final class MemSqliteUrlTest {
                 new SqliteParam<>("busy_timeout", 837)
             ),
             new IsText(
-                "jdbc:sqlite:file:restinga?mode=memory&cache=shared&foreign_keys=true&busy_timeout=837"
+                new Joined(
+                    "&",
+                    "jdbc:sqlite:file:restinga?mode=memory",
+                    "cache=shared",
+                    "foreign_keys=true",
+                    "busy_timeout=837"
+                )
             )
         ).affirm();
     }
@@ -57,7 +64,12 @@ final class MemSqliteUrlTest {
                 new ListOf<>(new SqliteParam<>("cache_size", 419))
             ),
             new IsText(
-                "jdbc:sqlite:file:caatinga?mode=memory&cache=shared&cache_size=419"
+                new Joined(
+                    "&",
+                    "jdbc:sqlite:file:caatinga?mode=memory",
+                    "cache=shared",
+                    "cache_size=419"
+                )
             )
         ).affirm();
     }
@@ -96,7 +108,9 @@ final class MemSqliteUrlTest {
 
     @Test
     void keepsSameUrlOnEveryRead() throws Exception {
-        final MemSqliteUrl url = new MemSqliteUrl(new Randomized(14, 'n', 'g', 'c', 'j', 'v'));
+        final MemSqliteUrl url = new MemSqliteUrl(
+            new Randomized(14, 'n', 'g', 'c', 'j', 'v')
+        );
         new Assertion<>(
             "MemSqliteUrl changed between two reads",
             url,

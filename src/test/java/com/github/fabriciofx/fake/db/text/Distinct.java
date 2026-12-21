@@ -70,10 +70,14 @@ public final class Distinct implements Scalar<Integer> {
 
     @Override
     public Integer value() throws Exception {
-        try (ExecutorService pool = Executors.newFixedThreadPool(this.readers)) {
+        try (
+            ExecutorService pool = Executors.newFixedThreadPool(this.readers)
+        ) {
             try {
                 final CountDownLatch start = new CountDownLatch(1);
-                final List<Future<String>> reads = new ArrayList<>(this.readers);
+                final List<Future<String>> reads = new ArrayList<>(
+                    this.readers
+                );
                 for (int reader = 0; reader < this.readers; reader += 1) {
                     reads.add(
                         pool.submit(

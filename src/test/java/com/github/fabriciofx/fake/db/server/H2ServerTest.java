@@ -62,7 +62,8 @@ final class H2ServerTest {
                     new Joined(
                         " ",
                         "CREATE TABLE fish (id INT, name VARCHAR(30));",
-                        "INSERT INTO fish VALUES (71, 'pirarucú'), (28, 'tambaquí')"
+                        "INSERT INTO fish VALUES",
+                        "(71, 'pirarucú'), (28, 'tambaquí')"
                     )
                 )
             )
@@ -182,7 +183,11 @@ final class H2ServerTest {
                 new IsText(
                     new Joined(
                         "|",
-                        "1:John Wick:1980-08-15:Boulevard Street, 34:FALSE:13456.00",
+                        String.join(
+                            ":",
+                            "1:John Wick:1980-08-15",
+                            "Boulevard Street, 34:FALSE:13456.00"
+                        ),
                         "2:Adam Park:1985-07-09:Sunset Place, 14:TRUE:12345.00"
                     )
                 )
@@ -198,7 +203,8 @@ final class H2ServerTest {
                     new Joined(
                         " ",
                         "CREATE TABLE otter (code VARCHAR(36), weight INT);",
-                        "INSERT INTO otter VALUES (RANDOM_UUID(), 841), (RANDOM_UUID(), 36)"
+                        "INSERT INTO otter VALUES",
+                        "(RANDOM_UUID(), 841), (RANDOM_UUID(), 36)"
                     )
                 )
             )
@@ -206,9 +212,10 @@ final class H2ServerTest {
             server.start();
             final Source first = server.resource();
             final Source second = server.resource();
-            final String query = "SELECT code, weight FROM otter ORDER BY weight";
+            final String query =
+                "SELECT code, weight FROM otter ORDER BY weight";
             new Assertion<>(
-                "H2 server provided a different database on the second resource",
+                "H2 server gave another database to the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
@@ -290,7 +297,9 @@ final class H2ServerTest {
     void isNotAliveWhenScriptFails() throws Exception {
         try (
             Server<Source> server = new H2Server(
-                new SqlScript(new TextOf("INSERT INTO inexistente VALUES ('pajé')"))
+                new SqlScript(
+                    new TextOf("INSERT INTO inexistente VALUES ('pajé')")
+                )
             )
         ) {
             new Assertion<>(
@@ -337,7 +346,11 @@ final class H2ServerTest {
             Server<Source> server = new H2Server(
                 new Randomized(19, 'p', 'e', 'g', 'r', 'o'),
                 new SqlScript(
-                    new TextOf("CREATE TABLE jacare (peso INT); INSERT INTO jacare VALUES (412)")
+                    new Joined(
+                        " ",
+                        "CREATE TABLE jacare (peso INT);",
+                        "INSERT INTO jacare VALUES (412)"
+                    )
                 )
             )
         ) {

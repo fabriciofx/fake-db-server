@@ -103,13 +103,20 @@ final class MemH2UrlTest {
             new ListOf<>(
                 new Mapped<>(
                     Param::asString,
-                    new MemH2Url("mangue", new H2Param<>("MODE", "Oracle")).params()
+                    new MemH2Url(
+                        "mangue",
+                        new H2Param<>("MODE", "Oracle")
+                    ).params()
                 )
             ),
             new IsEqual<>(
                 new ListOf<>(
                     "DB_CLOSE_DELAY=-1",
-                    "INIT=CREATE SCHEMA IF NOT EXISTS mangue\\;SET SCHEMA mangue",
+                    String.join(
+                        "\\;",
+                        "INIT=CREATE SCHEMA IF NOT EXISTS mangue",
+                        "SET SCHEMA mangue"
+                    ),
                     "MODE=Oracle"
                 )
             )
@@ -123,7 +130,10 @@ final class MemH2UrlTest {
             new ListOf<>(
                 new Mapped<>(
                     Param::asString,
-                    new MemH2Url("pampa", new H2Param<>("INIT", "SET @k=71")).params()
+                    new MemH2Url(
+                        "pampa",
+                        new H2Param<>("INIT", "SET @k=71")
+                    ).params()
                 )
             ),
             new IsEqual<>(
@@ -158,14 +168,22 @@ final class MemH2UrlTest {
             "MemH2Url named the schema differently from the database",
             new MemH2Url(new Randomized(13, 'j', 'w', 'y', 'b', 'n')),
             new MatchesRegex(
-                "jdbc:h2:mem:(\\w+);DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS \\1\\\\;SET SCHEMA \\1"
+                String.join(
+                    ";",
+                    "jdbc:h2:mem:(\\w+)",
+                    "DB_CLOSE_DELAY=-1",
+                    "INIT=CREATE SCHEMA IF NOT EXISTS \\1\\\\",
+                    "SET SCHEMA \\1"
+                )
             )
         ).affirm();
     }
 
     @Test
     void keepsSameUrlOnEveryRead() throws Exception {
-        final MemH2Url url = new MemH2Url(new Randomized(9, 'd', 'f', 'u', 's', 'l'));
+        final MemH2Url url = new MemH2Url(
+            new Randomized(9, 'd', 'f', 'u', 's', 'l')
+        );
         new Assertion<>(
             "MemH2Url changed between two reads",
             url,

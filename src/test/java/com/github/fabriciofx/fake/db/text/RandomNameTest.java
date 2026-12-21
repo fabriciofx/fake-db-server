@@ -34,7 +34,7 @@ final class RandomNameTest {
     @Test
     void buildsNameWithLowercaseLettersOnly() {
         new Assertion<>(
-            "RandomName built a name with characters other than lowercase letters",
+            "RandomName built a name with other than lowercase letters",
             new RandomName(),
             new MatchesRegex("[a-z]+")
         ).affirm();

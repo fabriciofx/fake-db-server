@@ -64,7 +64,10 @@ public final class MysqlParam<T> implements Param<T> {
         return String.join(
             "=",
             this.name(),
-            URLEncoder.encode(String.valueOf(this.value()), StandardCharsets.UTF_8)
+            URLEncoder.encode(
+                String.valueOf(this.value()),
+                StandardCharsets.UTF_8
+            )
         );
     }
 }

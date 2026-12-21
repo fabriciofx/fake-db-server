@@ -10,6 +10,7 @@ import com.github.fabriciofx.fake.db.text.Distinct;
 import com.github.fabriciofx.fake.db.text.Drifting;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
@@ -34,7 +35,13 @@ final class MysqlUrlTest {
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm3:4091/frota")
             ),
-            new IsText("jdbc:mysql://vm3:4091/frota?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm3:4091/frota?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -46,7 +53,12 @@ final class MysqlUrlTest {
                 new TextOf("jdbc:mysql://vm8:5127/safra?connectTimeout=731")
             ),
             new IsText(
-                "jdbc:mysql://vm8:5127/safra?connectTimeout=731&useSSL=false&serverTimezone=UTC"
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm8:5127/safra?connectTimeout=731",
+                    "useSSL=false",
+                    "serverTimezone=UTC"
+                )
             )
         ).affirm();
     }
@@ -58,7 +70,13 @@ final class MysqlUrlTest {
             new MysqlUrl(
                 new TextOf("jdbc:mysql://vm5:6203/useSSL")
             ),
-            new IsText("jdbc:mysql://vm5:6203/useSSL?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm5:6203/useSSL?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -78,9 +96,19 @@ final class MysqlUrlTest {
         new Assertion<>(
             "MysqlUrl changed a URL that configures the server time zone",
             new MysqlUrl(
-                new TextOf("jdbc:mysql://vm9:5871/uva?maxRows=12&serverTimezone=America/Recife")
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm9:5871/uva?maxRows=12",
+                    "serverTimezone=America/Recife"
+                )
             ),
-            new IsText("jdbc:mysql://vm9:5871/uva?maxRows=12&serverTimezone=America/Recife")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm9:5871/uva?maxRows=12",
+                    "serverTimezone=America/Recife"
+                )
+            )
         ).affirm();
     }
 
@@ -93,7 +121,13 @@ final class MysqlUrlTest {
                 new MysqlParam<>("useSSL", true),
                 new MysqlParam<>("connectTimeout", 557)
             ),
-            new IsText("jdbc:mysql://vm4:3907/ilha?useSSL=true&connectTimeout=557")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm4:3907/ilha?useSSL=true",
+                    "connectTimeout=557"
+                )
+            )
         ).affirm();
     }
 
@@ -108,7 +142,13 @@ final class MysqlUrlTest {
                     new MysqlParam<>("connectTimeout", 683)
                 )
             ),
-            new IsText("jdbc:mysql://vm7:4219/cais?useSSL=true&connectTimeout=683")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm7:4219/cais?useSSL=true",
+                    "connectTimeout=683"
+                )
+            )
         ).affirm();
     }
 
@@ -186,7 +226,12 @@ final class MysqlUrlTest {
                 new MysqlParam<>("connectTimeout", 53)
             ),
             new IsText(
-                "jdbc:mysql://vm6:4729/varanda?connectTimeout=53&useSSL=false&serverTimezone=UTC"
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm6:4729/varanda?connectTimeout=53",
+                    "useSSL=false",
+                    "serverTimezone=UTC"
+                )
             )
         ).affirm();
     }
@@ -195,9 +240,19 @@ final class MysqlUrlTest {
     void buildsUrlFromHostPortAndDatabase() {
         new Assertion<>(
             "MysqlUrl cannot build a URL from host, port and database",
-            new MysqlUrl("vm7", 5381, "pomar", new MysqlParam<>("connectTimeout", 61)),
+            new MysqlUrl(
+                "vm7",
+                5381,
+                "pomar",
+                new MysqlParam<>("connectTimeout", 61)
+            ),
             new IsText(
-                "jdbc:mysql://vm7:5381/pomar?connectTimeout=61&useSSL=false&serverTimezone=UTC"
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm7:5381/pomar?connectTimeout=61",
+                    "useSSL=false",
+                    "serverTimezone=UTC"
+                )
             )
         ).affirm();
     }
@@ -212,7 +267,14 @@ final class MysqlUrlTest {
                 new TextOf("quinta"),
                 new ListOf<>(new MysqlParam<>("maxRows", 19))
             ),
-            new IsText("jdbc:mysql://vm8:4157/quinta?maxRows=19&useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm8:4157/quinta?maxRows=19",
+                    "useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 

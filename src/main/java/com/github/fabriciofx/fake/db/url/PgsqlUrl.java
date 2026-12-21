@@ -156,7 +156,10 @@ public final class PgsqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public PgsqlUrl(final Text base, final Iterable<? extends PgsqlParam<?>> params) {
+    public PgsqlUrl(
+        final Text base,
+        final Iterable<? extends PgsqlParam<?>> params
+    ) {
         this.url = new JdbcUrl(base, "?", "&", params);
     }
 

@@ -63,9 +63,9 @@ public final class PgsqlParam<T> implements Param<T> {
         ) {
             throw new IllegalArgumentException(
                 String.format(
-                    "Invalid value '%s' for PostgreSQL parameter '%s', expected one of %s",
-                    this.value,
+                    "PostgreSQL parameter '%s' cannot be '%s', choose from %s",
                     this.name,
+                    this.value,
                     Arrays.toString(choices)
                 )
             );
@@ -78,7 +78,10 @@ public final class PgsqlParam<T> implements Param<T> {
         return String.join(
             "=",
             this.name(),
-            URLEncoder.encode(String.valueOf(this.value()), StandardCharsets.UTF_8)
+            URLEncoder.encode(
+                String.valueOf(this.value()),
+                StandardCharsets.UTF_8
+            )
         );
     }
 }

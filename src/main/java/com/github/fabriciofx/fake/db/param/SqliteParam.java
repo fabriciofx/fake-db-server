@@ -12,9 +12,10 @@ import org.sqlite.SQLiteConfig;
 /**
  * Parameter of an SQLite connection URL.
  *
- * <p>The name must be known by the SQLite driver, and the value must be one of
- * the choices when the driver restricts them. As the driver does not decode the
- * value, it cannot have the characters that delimit the parameters of a URL.</p>
+ * <p>The name must be known by the SQLite driver, and the value must be one
+ * of the choices when the driver restricts them. As the driver does not decode
+ * the value, it cannot have the characters that delimit the parameters of a
+ * URL.</p>
  *
  * @param <T> The type of the value
  * @since 0.0.2
@@ -59,9 +60,9 @@ public final class SqliteParam<T> implements Param<T> {
         ) {
             throw new IllegalArgumentException(
                 String.format(
-                    "Invalid value '%s' for SQLite parameter '%s', expected one of %s",
-                    this.value,
+                    "SQLite parameter '%s' cannot be '%s', choose from %s",
                     this.name,
+                    this.value,
                     Arrays.toString(choices)
                 )
             );

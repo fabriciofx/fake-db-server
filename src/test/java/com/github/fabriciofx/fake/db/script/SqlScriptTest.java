@@ -168,15 +168,18 @@ final class SqlScriptTest {
         final Script<Source> script = new SqlScript(
             new InputOf(
                 new ByteArrayInputStream(
-                    "CREATE TABLE pitanga (nome VARCHAR(9)); INSERT INTO pitanga VALUES ('maçã')"
-                        .getBytes(StandardCharsets.UTF_8)
+                    String.join(
+                        " ",
+                        "CREATE TABLE pitanga (nome VARCHAR(9));",
+                        "INSERT INTO pitanga VALUES ('maçã')"
+                    ).getBytes(StandardCharsets.UTF_8)
                 )
             )
         );
         script.asString();
         script.apply(source);
         new Assertion<>(
-            "SqlScript cannot be applied after rendering an input readable only once",
+            "SqlScript cannot apply a read-once input after rendering it",
             new Rows(source, "SELECT nome FROM pitanga"),
             new IsText("maçã")
         ).affirm();

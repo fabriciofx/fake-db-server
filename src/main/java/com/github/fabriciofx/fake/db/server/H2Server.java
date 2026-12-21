@@ -99,9 +99,8 @@ public final class H2Server implements Server<Source> {
             () -> {
                 try (Connection connection = this.resource().getConnection()) {
                     try (
-                        PreparedStatement shutdown = connection.prepareStatement(
-                            "SHUTDOWN"
-                        )
+                        PreparedStatement shutdown = connection
+                            .prepareStatement("SHUTDOWN")
                     ) {
                         shutdown.execute();
                     }

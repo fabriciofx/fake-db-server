@@ -165,7 +165,10 @@ public final class MysqlUrl implements Url {
      * @param base Base URL
      * @param params Parameters
      */
-    public MysqlUrl(final Text base, final Iterable<? extends MysqlParam<?>> params) {
+    public MysqlUrl(
+        final Text base,
+        final Iterable<? extends MysqlParam<?>> params
+    ) {
         this(new Synced(new Sticky(base)), params);
     }
 
@@ -175,7 +178,10 @@ public final class MysqlUrl implements Url {
      * @param base Base URL, read only once, even by concurrent readers
      * @param params Parameters
      */
-    private MysqlUrl(final Synced base, final Iterable<? extends MysqlParam<?>> params) {
+    private MysqlUrl(
+        final Synced base,
+        final Iterable<? extends MysqlParam<?>> params
+    ) {
         this.url = new JdbcUrl(
             base,
             "?",

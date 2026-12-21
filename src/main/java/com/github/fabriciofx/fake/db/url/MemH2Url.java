@@ -48,7 +48,10 @@ public final class MemH2Url implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemH2Url(final String database, final Iterable<? extends H2Param<?>> params) {
+    public MemH2Url(
+        final String database,
+        final Iterable<? extends H2Param<?>> params
+    ) {
         this(new TextOf(database), params);
     }
 
@@ -70,7 +73,10 @@ public final class MemH2Url implements Url {
      * @param params Parameters
      * @since 0.0.3
      */
-    public MemH2Url(final Text database, final Iterable<? extends H2Param<?>> params) {
+    public MemH2Url(
+        final Text database,
+        final Iterable<? extends H2Param<?>> params
+    ) {
         this(new Synced(new Sticky(database)), params);
     }
 
@@ -80,7 +86,10 @@ public final class MemH2Url implements Url {
      * @param database Database name, read only once, even by concurrent readers
      * @param params Parameters
      */
-    private MemH2Url(final Synced database, final Iterable<? extends H2Param<?>> params) {
+    private MemH2Url(
+        final Synced database,
+        final Iterable<? extends H2Param<?>> params
+    ) {
         this(
             new JdbcUrl(
                 new Concatenated(new TextOf("jdbc:h2:mem:"), database),
@@ -89,7 +98,9 @@ public final class MemH2Url implements Url {
                 new Joined<Param<?>>(
                     new Filtered<>(
                         preset -> !new Filtered<>(
-                            param -> param.name().equalsIgnoreCase(preset.name()),
+                            param -> param.name().equalsIgnoreCase(
+                                preset.name()
+                            ),
                             params
                         ).iterator().hasNext(),
                         new IterableOf<Param<?>>(

@@ -22,10 +22,16 @@ final class EmptyScriptTest {
     @Test
     void doesNotConnectToDataSource() {
         new Assertion<>(
-            "EmptyScript cannot be applied without connecting to the data source",
+            "EmptyScript cannot be applied without connecting to the source",
             () -> {
                 new EmptyScript().apply(
-                    new PgsqlSource("qx7-nohost.invalid", 7, "kd_wp", "zr", "u3")
+                    new PgsqlSource(
+                        "qx7-nohost.invalid",
+                        7,
+                        "kd_wp",
+                        "zr",
+                        "u3"
+                    )
                 );
                 return true;
             },

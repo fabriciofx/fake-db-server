@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.param.PgsqlParam;
 import com.github.fabriciofx.fake.db.text.Distinct;
 import com.github.fabriciofx.fake.db.text.Drifting;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,13 @@ final class JdbcUrlTest {
                     new PgsqlParam<>("loginTimeout", 43)
                 )
             ),
-            new IsText("jdbc:postgresql://vm6:6197/brisa?sslmode=require&loginTimeout=43")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm6:6197/brisa?sslmode=require",
+                    "loginTimeout=43"
+                )
+            )
         ).affirm();
     }
 

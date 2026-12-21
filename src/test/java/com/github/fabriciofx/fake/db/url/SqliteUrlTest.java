@@ -9,6 +9,7 @@ import com.github.fabriciofx.fake.db.param.SqliteParam;
 import java.nio.file.Path;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
@@ -32,7 +33,10 @@ final class SqliteUrlTest {
             "SqliteUrl cannot build a file URL from a path",
             new SqliteUrl(dir.resolve("açude #3.db")),
             new IsText(
-                String.format("jdbc:sqlite:%s", dir.resolve("açude #3.db").toUri())
+                String.format(
+                    "jdbc:sqlite:%s",
+                    dir.resolve("açude #3.db").toUri()
+                )
             )
         ).affirm();
     }
@@ -73,7 +77,12 @@ final class SqliteUrlTest {
                 new SqliteParam<>("busy_timeout", 619)
             ),
             new IsText(
-                "jdbc:sqlite:file:igarape.db?mode=rw&foreign_keys=true&busy_timeout=619"
+                new Joined(
+                    "&",
+                    "jdbc:sqlite:file:igarape.db?mode=rw",
+                    "foreign_keys=true",
+                    "busy_timeout=619"
+                )
             )
         ).affirm();
     }
@@ -118,7 +127,9 @@ final class SqliteUrlTest {
 
     @Test
     void keepsSameUrlOnEveryRead() throws Exception {
-        final SqliteUrl url = new SqliteUrl(new Randomized(12, 'b', 'z', '2', 'p', 'f'));
+        final SqliteUrl url = new SqliteUrl(
+            new Randomized(12, 'b', 'z', '2', 'p', 'f')
+        );
         new Assertion<>(
             "SqliteUrl changed between two reads",
             url,

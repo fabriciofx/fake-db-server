@@ -60,7 +60,9 @@ public final class H2Param<T> implements Param<T> {
         return String.join(
             "=",
             this.name(),
-            String.valueOf(this.value()).replace("\\", "\\\\").replace(";", "\\;")
+            String.valueOf(this.value())
+                .replace("\\", "\\\\")
+                .replace(";", "\\;")
         );
     }
 }

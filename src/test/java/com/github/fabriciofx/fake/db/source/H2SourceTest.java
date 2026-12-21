@@ -10,6 +10,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.H2Url;
 import com.github.fabriciofx.fake.db.url.MemH2Url;
 import java.nio.file.Path;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.h2.Driver;
@@ -46,8 +47,10 @@ final class H2SourceTest {
             new Rows(
                 new H2Source(
                     new H2Url(
-                        new TextOf(
-                            "jdbc:h2:mem:;INIT=CREATE SCHEMA grota\\;SET SCHEMA grota"
+                        new Joined(
+                            "\\;",
+                            "jdbc:h2:mem:;INIT=CREATE SCHEMA grota",
+                            "SET SCHEMA grota"
                         )
                     )
                 ),
@@ -67,7 +70,11 @@ final class H2SourceTest {
                         "pantanal",
                         new H2Param<>(
                             "INIT",
-                            "CREATE SCHEMA IF NOT EXISTS mangue;SET SCHEMA mangue"
+                            String.join(
+                                ";",
+                                "CREATE SCHEMA IF NOT EXISTS mangue",
+                                "SET SCHEMA mangue"
+                            )
                         )
                     )
                 ),
@@ -114,7 +121,7 @@ final class H2SourceTest {
     @Test
     void usesDatabaseGivenAsTextWithGivenDriver() {
         new Assertion<>(
-            "H2Source cannot use a database given as text with the given driver",
+            "H2Source cannot use a database text with the given driver",
             new H2Source(new Driver(), new TextOf("brejo")).url(),
             new IsText(new MemH2Url("brejo"))
         ).affirm();
@@ -123,7 +130,7 @@ final class H2SourceTest {
     @Test
     void connectsToDatabaseWhoseNameChangesOnEachRead() {
         new Assertion<>(
-            "H2Source cannot connect to a database whose name changes on each read",
+            "H2Source cannot connect to a database whose name changes",
             new Rows(
                 new H2Source(new Randomized(17, 'c', 'h', 'v', 'u', 'm')),
                 "SELECT 61 * 3"

@@ -41,7 +41,9 @@ final class ServersTest {
                 ),
                 new H2Server(
                     new SqlScript(
-                        new TextOf("CREATE TABLE rio AS SELECT 'Japurá' AS nome")
+                        new TextOf(
+                            "CREATE TABLE rio AS SELECT 'Japurá' AS nome"
+                        )
                     )
                 )
             )
@@ -69,7 +71,9 @@ final class ServersTest {
                 new StubServer(
                     "brokén",
                     () -> {
-                        throw new IllegalStateException("Stop of brokén failed");
+                        throw new IllegalStateException(
+                            "Stop of brokén failed"
+                        );
                     }
                 ),
                 new StubServer("saudável", () -> events.add("stopped"))
@@ -133,7 +137,9 @@ final class ServersTest {
             Server<Iterable<Source>> servers = new Servers<>(
                 new H2Server(
                     new SqlScript(
-                        new TextOf("CREATE TABLE lago AS SELECT 'Paranoá' AS nome")
+                        new TextOf(
+                            "CREATE TABLE lago AS SELECT 'Paranoá' AS nome"
+                        )
                     )
                 )
             )

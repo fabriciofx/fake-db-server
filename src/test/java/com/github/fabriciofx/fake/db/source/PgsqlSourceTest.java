@@ -60,8 +60,9 @@ final class PgsqlSourceTest {
     @Timeout(value = 5L, unit = TimeUnit.MINUTES)
     void connectsWithCredentialsGivenAsText() {
         try (
-            PostgreSQLContainer container = new PostgreSQLContainer("postgres:latest")
-                .withDatabaseName("gx_atelier")
+            PostgreSQLContainer container = new PostgreSQLContainer(
+                "postgres:latest"
+            ).withDatabaseName("gx_atelier")
         ) {
             container.start();
             new Assertion<>(
@@ -82,7 +83,7 @@ final class PgsqlSourceTest {
     @Test
     void usesLocalhostAndStandardPortForArgumentsGivenAsText() {
         new Assertion<>(
-            "PgsqlSource cannot use localhost and the standard port for arguments given as text",
+            "PgsqlSource cannot default host and port for text arguments",
             new PgsqlSource(
                 new TextOf("pk_orchard"),
                 new TextOf("davi"),
@@ -109,7 +110,7 @@ final class PgsqlSourceTest {
     @Test
     void buildsUrlFromHostAndPortGivenWithText() {
         new Assertion<>(
-            "PgsqlSource cannot build a URL from a host given as text and a port",
+            "PgsqlSource cannot build a URL from a host text and a port",
             new PgsqlSource(
                 new TextOf("vm2"),
                 5179,

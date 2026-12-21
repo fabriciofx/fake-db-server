@@ -11,6 +11,7 @@ import com.github.fabriciofx.fake.db.text.Rows;
 import com.github.fabriciofx.fake.db.url.MysqlUrl;
 import java.sql.SQLException;
 import java.util.concurrent.TimeUnit;
+import org.cactoos.text.Joined;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsNot;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ final class MysqlSourceTest {
         ) {
             container.start();
             new Assertion<>(
-                "MysqlSource cannot connect to the database at the given host and port",
+                "MysqlSource cannot reach the database at the host and port",
                 new Rows(
                     new MysqlSource(
                         container.getHost(),
@@ -145,7 +146,13 @@ final class MysqlSourceTest {
         new Assertion<>(
             "MysqlSource cannot use localhost and the standard port by default",
             new MysqlSource("xp_library", "caio", "b6Rn").url(),
-            new IsText("jdbc:mysql://localhost:3306/xp_library?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://localhost:3306/xp_library?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -154,7 +161,13 @@ final class MysqlSourceTest {
         new Assertion<>(
             "MysqlSource cannot use a database given as text",
             new MysqlSource(new TextOf("jq_harbor"), "nara", "w8Lp").url(),
-            new IsText("jdbc:mysql://localhost:3306/jq_harbor?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://localhost:3306/jq_harbor?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -162,8 +175,20 @@ final class MysqlSourceTest {
     void buildsUrlFromHostPortAndDatabaseText() {
         new Assertion<>(
             "MysqlSource cannot build a URL from host, port and database text",
-            new MysqlSource("vm5", 4417, new TextOf("ox_depot"), "rui", "t2Hc").url(),
-            new IsText("jdbc:mysql://vm5:4417/ox_depot?useSSL=false&serverTimezone=UTC")
+            new MysqlSource(
+                "vm5",
+                4417,
+                new TextOf("ox_depot"),
+                "rui",
+                "t2Hc"
+            ).url(),
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm5:4417/ox_depot?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -195,13 +220,19 @@ final class MysqlSourceTest {
     @Test
     void usesLocalhostAndStandardPortForArgumentsGivenAsText() {
         new Assertion<>(
-            "MysqlSource cannot use localhost and the standard port for arguments given as text",
+            "MysqlSource cannot default host and port for text arguments",
             new MysqlSource(
                 new TextOf("pk_orchard"),
                 new TextOf("davi"),
                 new TextOf("h5Gm")
             ).url(),
-            new IsText("jdbc:mysql://localhost:3306/pk_orchard?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://localhost:3306/pk_orchard?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
@@ -215,14 +246,20 @@ final class MysqlSourceTest {
                 new TextOf("ines"),
                 new TextOf("r7Qc")
             ).url(),
-            new IsText("jdbc:mysql://vm4:3306/lw_bakery?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm4:3306/lw_bakery?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 
     @Test
     void buildsUrlFromHostAndPortGivenWithText() {
         new Assertion<>(
-            "MysqlSource cannot build a URL from a host given as text and a port",
+            "MysqlSource cannot build a URL from a host text and a port",
             new MysqlSource(
                 new TextOf("vm2"),
                 5179,
@@ -230,7 +267,13 @@ final class MysqlSourceTest {
                 new TextOf("theo"),
                 new TextOf("m1Vz")
             ).url(),
-            new IsText("jdbc:mysql://vm2:5179/ce_forge?useSSL=false&serverTimezone=UTC")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:mysql://vm2:5179/ce_forge?useSSL=false",
+                    "serverTimezone=UTC"
+                )
+            )
         ).affirm();
     }
 }

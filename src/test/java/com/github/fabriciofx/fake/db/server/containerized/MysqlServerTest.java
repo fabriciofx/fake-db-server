@@ -111,7 +111,11 @@ final class MysqlServerTest {
                 new IsText(
                     new Joined(
                         "|",
-                        "1:John Wick:1980-08-15:Boulevard Street, 34:0:13456.00",
+                        String.join(
+                            ":",
+                            "1:John Wick:1980-08-15",
+                            "Boulevard Street, 34:0:13456.00"
+                        ),
                         "2:Adam Park:1985-07-09:Sunset Place, 14:1:12345.00"
                     )
                 )
@@ -135,9 +139,10 @@ final class MysqlServerTest {
             server.start();
             final Source first = server.resource();
             final Source second = server.resource();
-            final String query = "SELECT code, weight FROM seal ORDER BY weight";
+            final String query =
+                "SELECT code, weight FROM seal ORDER BY weight";
             new Assertion<>(
-                "MySQL server provided a different database on the second resource",
+                "MySQL server gave another database to the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
@@ -219,7 +224,7 @@ final class MysqlServerTest {
             7
         ).value();
         new Assertion<>(
-            "MySQL server created more than one container for concurrent closers",
+            "MySQL server created many containers for concurrent closers",
             containers.get(),
             new IsEqual<>(1)
         ).affirm();

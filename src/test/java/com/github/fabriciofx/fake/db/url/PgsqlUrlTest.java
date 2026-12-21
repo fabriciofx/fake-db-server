@@ -8,6 +8,7 @@ import com.github.fabriciofx.fake.db.Param;
 import com.github.fabriciofx.fake.db.param.PgsqlParam;
 import org.cactoos.iterable.Mapped;
 import org.cactoos.list.ListOf;
+import org.cactoos.text.Joined;
 import org.cactoos.text.Randomized;
 import org.cactoos.text.TextOf;
 import org.hamcrest.core.IsEqual;
@@ -38,9 +39,19 @@ final class PgsqlUrlTest {
         new Assertion<>(
             "PgsqlUrl changed the given URL",
             new PgsqlUrl(
-                new TextOf("jdbc:postgresql://vm4:7093/moinho?loginTimeout=13&ssl=true")
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm4:7093/moinho?loginTimeout=13",
+                    "ssl=true"
+                )
             ),
-            new IsText("jdbc:postgresql://vm4:7093/moinho?loginTimeout=13&ssl=true")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm4:7093/moinho?loginTimeout=13",
+                    "ssl=true"
+                )
+            )
         ).affirm();
     }
 
@@ -53,7 +64,13 @@ final class PgsqlUrlTest {
                 new PgsqlParam<>("sslmode", "disable"),
                 new PgsqlParam<>("loginTimeout", 29)
             ),
-            new IsText("jdbc:postgresql://vm3:5903/serra?sslmode=disable&loginTimeout=29")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm3:5903/serra?sslmode=disable",
+                    "loginTimeout=29"
+                )
+            )
         ).affirm();
     }
 
@@ -68,7 +85,13 @@ final class PgsqlUrlTest {
                     new PgsqlParam<>("loginTimeout", 31)
                 )
             ),
-            new IsText("jdbc:postgresql://vm8:6317/vale?sslmode=allow&loginTimeout=31")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm8:6317/vale?sslmode=allow",
+                    "loginTimeout=31"
+                )
+            )
         ).affirm();
     }
 
@@ -80,7 +103,13 @@ final class PgsqlUrlTest {
                 new TextOf("jdbc:postgresql://vm1:5519/foz?ssl=true"),
                 new PgsqlParam<>("loginTimeout", 37)
             ),
-            new IsText("jdbc:postgresql://vm1:5519/foz?ssl=true&loginTimeout=37")
+            new IsText(
+                new Joined(
+                    "&",
+                    "jdbc:postgresql://vm1:5519/foz?ssl=true",
+                    "loginTimeout=37"
+                )
+            )
         ).affirm();
     }
 

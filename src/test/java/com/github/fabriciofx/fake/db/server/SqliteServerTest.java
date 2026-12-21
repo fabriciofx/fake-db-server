@@ -176,7 +176,9 @@ final class SqliteServerTest {
                     new Joined(
                         " ",
                         "CREATE TABLE capivara (code VARCHAR(36), weight INT);",
-                        "INSERT INTO capivara VALUES (hex(randomblob(16)), 733), (hex(randomblob(16)), 58)"
+                        "INSERT INTO capivara VALUES",
+                        "(hex(randomblob(16)), 733),",
+                        "(hex(randomblob(16)), 58)"
                     )
                 )
             )
@@ -184,9 +186,10 @@ final class SqliteServerTest {
             server.start();
             final Source first = server.resource();
             final Source second = server.resource();
-            final String query = "SELECT code, weight FROM capivara ORDER BY weight";
+            final String query =
+                "SELECT code, weight FROM capivara ORDER BY weight";
             new Assertion<>(
-                "SQLite server provided a different database on the second resource",
+                "SQLite server gave another database to the second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
@@ -268,7 +271,9 @@ final class SqliteServerTest {
     void isNotAliveWhenScriptFails() throws Exception {
         try (
             Server<Source> server = new SqliteServer(
-                new SqlScript(new TextOf("INSERT INTO ausente VALUES ('boitatá')"))
+                new SqlScript(
+                    new TextOf("INSERT INTO ausente VALUES ('boitatá')")
+                )
             )
         ) {
             new Assertion<>(
@@ -335,13 +340,17 @@ final class SqliteServerTest {
             Server<Source> server = new SqliteServer(
                 new Randomized(21, 's', 'u', 'r', 'i', 'k'),
                 new SqlScript(
-                    new TextOf("CREATE TABLE sucuri (metros INT); INSERT INTO sucuri VALUES (9)")
+                    new Joined(
+                        " ",
+                        "CREATE TABLE sucuri (metros INT);",
+                        "INSERT INTO sucuri VALUES (9)"
+                    )
                 )
             )
         ) {
             server.start();
             new Assertion<>(
-                "SQLite server lost its database when the name changed on a read",
+                "SQLite server lost its database when its name changed",
                 new Rows(server.resource(), "SELECT metros FROM sucuri"),
                 new IsText("9")
             ).affirm();

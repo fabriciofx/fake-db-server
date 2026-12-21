@@ -141,7 +141,7 @@ final class PgsqlServerTest {
                 }
             }
             new Assertion<>(
-                "PostgreSQL server cannot read rows inserted through a connection",
+                "PostgreSQL server cannot read rows inserted by a connection",
                 new Rows(
                     source,
                     "SELECT * FROM employee ORDER BY id"
@@ -149,7 +149,11 @@ final class PgsqlServerTest {
                 new IsText(
                     new Joined(
                         "|",
-                        "1:John Wick:1980-08-15:Boulevard Street, 34:f:13456.00",
+                        String.join(
+                            ":",
+                            "1:John Wick:1980-08-15",
+                            "Boulevard Street, 34:f:13456.00"
+                        ),
                         "2:Adam Park:1985-07-09:Sunset Place, 14:t:12345.00"
                     )
                 )
@@ -165,7 +169,8 @@ final class PgsqlServerTest {
                     new Joined(
                         " ",
                         "CREATE TABLE heron (code VARCHAR(36), weight INT);",
-                        "INSERT INTO heron VALUES (gen_random_uuid(), 733), (gen_random_uuid(), 58)"
+                        "INSERT INTO heron VALUES",
+                        "(gen_random_uuid(), 733), (gen_random_uuid(), 58)"
                     )
                 )
             )
@@ -173,9 +178,10 @@ final class PgsqlServerTest {
             server.start();
             final Source first = server.resource();
             final Source second = server.resource();
-            final String query = "SELECT code, weight FROM heron ORDER BY weight";
+            final String query =
+                "SELECT code, weight FROM heron ORDER BY weight";
             new Assertion<>(
-                "PostgreSQL server provided a different database on the second resource",
+                "PostgreSQL server gave another database to a second resource",
                 new ListOf<>(
                     second.url().asString(),
                     new Rows(second, query).asString()
@@ -257,7 +263,7 @@ final class PgsqlServerTest {
             9
         ).value();
         new Assertion<>(
-            "PostgreSQL server created more than one container for concurrent closers",
+            "PostgreSQL server made many containers for concurrent closers",
             containers.get(),
             new IsEqual<>(1)
         ).affirm();

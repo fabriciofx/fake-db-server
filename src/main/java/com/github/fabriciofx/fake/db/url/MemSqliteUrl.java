@@ -43,7 +43,10 @@ public final class MemSqliteUrl implements Url {
      * @param database Database name
      * @param params Parameters
      */
-    public MemSqliteUrl(final String database, final Iterable<? extends SqliteParam<?>> params) {
+    public MemSqliteUrl(
+        final String database,
+        final Iterable<? extends SqliteParam<?>> params
+    ) {
         this(new TextOf(database), params);
     }
 
@@ -65,7 +68,10 @@ public final class MemSqliteUrl implements Url {
      * @param params Parameters
      * @since 0.0.3
      */
-    public MemSqliteUrl(final Text database, final Iterable<? extends SqliteParam<?>> params) {
+    public MemSqliteUrl(
+        final Text database,
+        final Iterable<? extends SqliteParam<?>> params
+    ) {
         this.url = new JdbcUrl(
             new Concatenated(
                 new TextOf("jdbc:sqlite:file:"),

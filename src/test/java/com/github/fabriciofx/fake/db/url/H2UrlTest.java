@@ -135,7 +135,9 @@ final class H2UrlTest {
 
     @Test
     void keepsSameUrlOnEveryRead() throws Exception {
-        final H2Url url = new H2Url(new Randomized(10, 'r', 'h', '5', 'q', 'y'));
+        final H2Url url = new H2Url(
+            new Randomized(10, 'r', 'h', '5', 'q', 'y')
+        );
         new Assertion<>(
             "H2Url changed between two reads",
             url,
