@@ -35,4 +35,13 @@ final class DistinctTest {
             new HasValue<>(7)
         ).affirm();
     }
+
+    @Test
+    void waitsGivenTimeForSlowReaders() {
+        new Assertion<>(
+            "Distinct cannot wait the given time for slow readers",
+            new Distinct(new Drifting(1_300L), 3, 4L),
+            new HasValue<>(3)
+        ).affirm();
+    }
 }

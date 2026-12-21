@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
+import com.github.fabriciofx.fake.db.script.DelayedScript;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.source.H2Source;
 import com.github.fabriciofx.fake.db.text.Distinct;
@@ -360,5 +361,36 @@ final class H2ServerTest {
             new Distinct(() -> server.resource().url().asString(), 12),
             new HasValue<>(1)
         ).affirm();
+    }
+
+    @Test
+    void appliesScriptOnceForConcurrentStarts() throws Exception {
+        try (
+            Server<Source> server = new H2Server(
+                new DelayedScript(
+                    new SqlScript(
+                        new Joined(
+                            " ",
+                            "CREATE TABLE IF NOT EXISTS boto (n INT);",
+                            "INSERT INTO boto VALUES (5)"
+                        )
+                    ),
+                    40L
+                )
+            )
+        ) {
+            new Distinct(
+                () -> {
+                    server.start();
+                    return "iniciado";
+                },
+                8
+            ).value();
+            new Assertion<>(
+                "H2 server applied the script twice for concurrent starts",
+                new Rows(server.resource(), "SELECT COUNT(*) FROM boto"),
+                new IsText("1")
+            ).affirm();
+        }
     }
 }

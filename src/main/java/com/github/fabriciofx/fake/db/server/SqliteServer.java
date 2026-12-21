@@ -12,19 +12,26 @@ import com.github.fabriciofx.fake.db.source.SqliteSource;
 import com.github.fabriciofx.fake.db.text.RandomName;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.cactoos.Scalar;
 import org.cactoos.Text;
+import org.cactoos.scalar.Constant;
+import org.cactoos.scalar.IoChecked;
+import org.cactoos.scalar.Synced;
+import org.cactoos.scalar.Unchecked;
 import org.cactoos.text.Sticky;
-import org.cactoos.text.Synced;
 
 /**
  * SQLite server, for unit testing.
  *
  * <p>Its database is in memory. As SQLite discards such a database when its
  * last connection is closed, the server keeps one open until it stops.</p>
+ *
+ * <p>Its starts and stops take turns. A start of a server that is alive does
+ * nothing, so its script is applied once, and concurrent starts wait until the
+ * first of them leaves the server ready.</p>
  *
  * @since 0.0.2
  */
@@ -48,7 +55,7 @@ public final class SqliteServer implements Server<Source> {
     /**
      * Whether the server is alive.
      */
-    private final AtomicBoolean alive;
+    private final Scalar<AtomicBoolean> alive;
 
     /**
      * Ctor.
@@ -74,25 +81,43 @@ public final class SqliteServer implements Server<Source> {
      * @since 0.0.3
      */
     public SqliteServer(final Text database, final Script<Source> script) {
-        this.database = new Synced(new Sticky(database));
+        this.database = new org.cactoos.text.Synced(new Sticky(database));
         this.script = script;
         this.connections = new ConcurrentLinkedQueue<>();
-        this.alive = new AtomicBoolean(false);
+        this.alive = new Constant<>(new AtomicBoolean(false));
     }
 
     @Override
     public void start() throws Exception {
-        this.connections.add(this.resource().getConnection());
-        this.script.apply(this.resource());
-        this.alive.set(true);
+        new Synced<>(
+            () -> {
+                final AtomicBoolean state = this.alive.value();
+                if (!state.get()) {
+                    this.connections.add(this.resource().getConnection());
+                    this.script.apply(this.resource());
+                    state.set(true);
+                }
+                return state;
+            },
+            this.alive
+        ).value();
     }
 
     @Override
-    public void stop() throws SQLException {
-        while (!this.connections.isEmpty()) {
-            this.connections.remove().close();
-        }
-        this.alive.set(false);
+    public void stop() throws IOException {
+        new IoChecked<>(
+            new Synced<>(
+                () -> {
+                    while (!this.connections.isEmpty()) {
+                        this.connections.remove().close();
+                    }
+                    final AtomicBoolean state = this.alive.value();
+                    state.set(false);
+                    return state;
+                },
+                this.alive
+            )
+        ).value();
     }
 
     @Override
@@ -102,15 +127,11 @@ public final class SqliteServer implements Server<Source> {
 
     @Override
     public boolean alive() {
-        return this.alive.get();
+        return new Unchecked<>(this.alive).value().get();
     }
 
     @Override
     public void close() throws IOException {
-        try {
-            this.stop();
-        } catch (final SQLException ex) {
-            throw new IOException(ex);
-        }
+        this.stop();
     }
 }

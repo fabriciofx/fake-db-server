@@ -20,8 +20,9 @@ import org.cactoos.Text;
  * Number of distinct values a text gives to readers that read it at once.
  *
  * <p>All the readers start together, each in its own thread, and each of them
- * waits at most ten seconds for its value. Used as fixture to verify that a
- * text gives the same value to concurrent readers.</p>
+ * waits a limited time for its value, ten seconds unless given. Used as
+ * fixture to verify that a text gives the same value to concurrent
+ * readers.</p>
  *
  * <p>There is no thread-safety guarantee.</p>
  *
@@ -40,14 +41,31 @@ public final class Distinct implements Scalar<Integer> {
     private final int readers;
 
     /**
+     * Longest wait of each reader, in seconds.
+     */
+    private final long seconds;
+
+    /**
      * Ctor.
      *
      * @param text Text to read
      * @param readers Number of concurrent readers
      */
     public Distinct(final Text text, final int readers) {
+        this(text, readers, 10L);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param text Text to read
+     * @param readers Number of concurrent readers
+     * @param seconds Longest wait of each reader, in seconds
+     */
+    public Distinct(final Text text, final int readers, final long seconds) {
         this.text = text;
         this.readers = readers;
+        this.seconds = seconds;
     }
 
     @Override
@@ -69,7 +87,7 @@ public final class Distinct implements Scalar<Integer> {
                 start.countDown();
                 final Set<String> values = new HashSet<>(this.readers);
                 for (final Future<String> read : reads) {
-                    values.add(read.get(10L, TimeUnit.SECONDS));
+                    values.add(read.get(this.seconds, TimeUnit.SECONDS));
                 }
                 return values.size();
             } finally {

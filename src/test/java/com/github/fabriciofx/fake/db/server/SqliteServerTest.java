@@ -6,6 +6,7 @@ package com.github.fabriciofx.fake.db.server;
 
 import com.github.fabriciofx.fake.db.Server;
 import com.github.fabriciofx.fake.db.Source;
+import com.github.fabriciofx.fake.db.script.DelayedScript;
 import com.github.fabriciofx.fake.db.script.SqlScript;
 import com.github.fabriciofx.fake.db.source.SqliteSource;
 import com.github.fabriciofx.fake.db.text.Distinct;
@@ -358,5 +359,36 @@ final class SqliteServerTest {
             new Distinct(() -> server.resource().url().asString(), 12),
             new HasValue<>(1)
         ).affirm();
+    }
+
+    @Test
+    void appliesScriptOnceForConcurrentStarts() throws Exception {
+        try (
+            Server<Source> server = new SqliteServer(
+                new DelayedScript(
+                    new SqlScript(
+                        new Joined(
+                            " ",
+                            "CREATE TABLE IF NOT EXISTS jabuti (anos INT);",
+                            "INSERT INTO jabuti VALUES (88)"
+                        )
+                    ),
+                    40L
+                )
+            )
+        ) {
+            new Distinct(
+                () -> {
+                    server.start();
+                    return "iniciado";
+                },
+                9
+            ).value();
+            new Assertion<>(
+                "SQLite server applied the script twice for concurrent starts",
+                new Rows(server.resource(), "SELECT COUNT(*) FROM jabuti"),
+                new IsText("1")
+            ).affirm();
+        }
     }
 }

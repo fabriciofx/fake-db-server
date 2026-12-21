@@ -224,4 +224,33 @@ final class MysqlServerTest {
             new IsEqual<>(1)
         ).affirm();
     }
+
+    @Test
+    void appliesScriptOnceForConcurrentStarts() throws Exception {
+        try (
+            Server<Source> server = new MysqlServer(
+                new SqlScript(
+                    new Joined(
+                        " ",
+                        "CREATE TABLE IF NOT EXISTS onca (kg INT);",
+                        "INSERT INTO onca VALUES (96)"
+                    )
+                )
+            )
+        ) {
+            new Distinct(
+                () -> {
+                    server.start();
+                    return "iniciado";
+                },
+                4,
+                240L
+            ).value();
+            new Assertion<>(
+                "MySQL server applied the script twice for concurrent starts",
+                new Rows(server.resource(), "SELECT COUNT(*) FROM onca"),
+                new IsText("1")
+            ).affirm();
+        }
+    }
 }

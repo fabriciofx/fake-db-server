@@ -262,4 +262,33 @@ final class PgsqlServerTest {
             new IsEqual<>(1)
         ).affirm();
     }
+
+    @Test
+    void appliesScriptOnceForConcurrentStarts() throws Exception {
+        try (
+            Server<Source> server = new PgsqlServer(
+                new SqlScript(
+                    new Joined(
+                        " ",
+                        "CREATE TABLE IF NOT EXISTS anta (kg INT);",
+                        "INSERT INTO anta VALUES (247)"
+                    )
+                )
+            )
+        ) {
+            new Distinct(
+                () -> {
+                    server.start();
+                    return "iniciado";
+                },
+                5,
+                240L
+            ).value();
+            new Assertion<>(
+                "PostgreSQL server ran the script twice for concurrent starts",
+                new Rows(server.resource(), "SELECT COUNT(*) FROM anta"),
+                new IsText("1")
+            ).affirm();
+        }
+    }
 }
