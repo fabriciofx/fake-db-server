@@ -119,11 +119,15 @@ public interface Server<T> extends AutoCloseable {
 }
 ```
 
-- `start()` starts the server and applies its script;
+- `start()` starts the server and applies its script. It does nothing if the
+  server is alive, so the script is applied only once;
 - `resource()` provides a new `Source` on each call, always to the same
   database;
 - `alive()` tells whether the server has started and has not been stopped;
 - `stop()` and `close()` stop the server and discard its data.
+
+A server can be shared by many threads. Its starts and stops take turns, and
+concurrent starts wait until the first of them leaves the server ready.
 
 To change the database, change the server:
 
@@ -140,6 +144,16 @@ one is given:
 ```java
 new H2Server(
     new TextOf("library"),
+    new SqlScript(new ResourceOf("schema.sql"))
+);
+```
+
+`MysqlServer` and `PgsqlServer` run the latest image of their database, unless
+a container is given. The container is created on the first use of the server:
+
+```java
+new PgsqlServer(
+    () -> new PostgreSQLContainer("postgres:17"),
     new SqlScript(new ResourceOf("schema.sql"))
 );
 ```
@@ -204,8 +218,8 @@ final Source pgsql = new PgsqlSource(
 );
 ```
 
-Each of these arguments can also be given as a `Text`, which is read only when
-the URL is built or a connection is opened:
+Each of these arguments can also be given as a `Text`. It is read only once,
+on its first use, and every later use, from any thread, gets the same value:
 
 ```java
 final Source pgsql = new PgsqlSource(
